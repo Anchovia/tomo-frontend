@@ -119,3 +119,26 @@ export const ClearCategory: Story = {
     );
   },
 };
+
+// DatePicker로 마감일 선택 → 폼 값에 반영
+export const PickDueDate: Story = {
+  args: {
+    defaultValues: { ...EMPTY_TODO_FORM, title: '디자인 컨셉 정리', estimatedMinutes: '25' },
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole('button', { name: /마감일/ }));
+    const dialog = await screen.findByRole('dialog', { name: '날짜 선택' });
+    await userEvent.click(within(dialog).getByRole('button', { name: '오늘' }));
+
+    await userEvent.click(canvas.getByRole('button', { name: '등록' }));
+
+    const today = new Date();
+    const key = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    await expect(args.onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ dueDate: key }),
+      expect.anything(),
+    );
+  },
+};

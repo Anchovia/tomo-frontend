@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { cn } from '@/shared/lib';
-import { Button, Input, Select, SelectItem } from '@/shared/ui';
+import { Button, DatePicker, Input, Select, SelectItem } from '@/shared/ui';
 
 import { EMPTY_TODO_FORM, todoFormSchema, TodoFormValues } from '../model/todo-form';
 
@@ -116,17 +116,21 @@ export function TodoForm({
           )}
         />
 
-        <Input
-          type="date"
-          label={<RequiredLabel>마감일</RequiredLabel>}
-          placeholder="날짜 선택"
-          trailingIcon="calendar"
-          aria-required
-          className="[&_input::-webkit-calendar-picker-indicator]:hidden"
-          onClick={(event) => event.currentTarget.showPicker?.()}
-          status={errors.dueDate ? 'error' : 'default'}
-          helper={errors.dueDate?.message}
-          {...register('dueDate')}
+        <Controller
+          control={control}
+          name="dueDate"
+          render={({ field }) => (
+            <DatePicker
+              label={<RequiredLabel>마감일</RequiredLabel>}
+              value={field.value}
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+              ref={field.ref}
+              minDate={new Date()}
+              status={errors.dueDate ? 'error' : 'default'}
+              helper={errors.dueDate?.message}
+            />
+          )}
         />
 
         <Input

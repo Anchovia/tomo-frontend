@@ -22,6 +22,8 @@ export type { ChipGroupProps, ChipProps } from './chip';
 export { Chip, ChipGroup } from './chip';
 export type { ConfirmDialogProps } from './confirm-dialog';
 export { ConfirmDialog } from './confirm-dialog';
+export type { DatePickerProps } from './date-picker';
+export { DatePicker } from './date-picker';
 export type { DialogContentProps } from './dialog';
 export {
   Dialog,

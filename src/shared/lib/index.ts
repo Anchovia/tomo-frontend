@@ -7,11 +7,13 @@ export {
   isSameDay,
   isSameMonth,
   MIN_CALENDAR_WEEKS,
+  parseDateKey,
   startOfMonth,
   startOfWeek,
   toDateKey,
   WEEKDAY_LABELS,
 } from './calendar-date';
+export { startOfDay } from './calendar-date';
 export type { PeriodUnit } from './calendar-period';
 export { formatPeriodLabel, isSamePeriod, shiftPeriod } from './calendar-period';
 export { cn } from './cn';

@@ -8,6 +8,12 @@ export type { BannerProps } from './banner';
 export { Banner } from './banner';
 export type { ButtonProps } from './button';
 export { Button } from './button';
+export type {
+  CalendarCellRenderProps,
+  CalendarCellState,
+  CalendarGridProps,
+} from './calendar-grid';
+export { CalendarGrid } from './calendar-grid';
 export type { CardActionProps, CardHeaderProps } from './card';
 export { Card, CardAction, CardHeader } from './card';
 export type { CheckboxProps } from './checkbox';
@@ -56,6 +62,8 @@ export type { LogoProps } from './logo';
 export { Logo } from './logo';
 export type { NavItemProps } from './nav-item';
 export { NavItem } from './nav-item';
+export type { PeriodToolbarProps } from './period-toolbar';
+export { PeriodToolbar } from './period-toolbar';
 export type { PolicyViewerProps } from './policy-viewer';
 export { PolicyViewer } from './policy-viewer';
 export type { SegmentedItemProps, SegmentedProps } from './segmented';

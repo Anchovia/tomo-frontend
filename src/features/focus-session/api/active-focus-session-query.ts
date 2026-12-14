@@ -18,7 +18,7 @@ async function getActiveFocusSession() {
 
 /**
  * 진행 중인 집중 세션. 로그인 상태일 때만 요청한다.
- * 30초마다 다시 조회해 서버 상태에 맞춘다.
+ * 30초마다 다시 조회하고, 집중이나 휴식 단계가 끝나면 그때 바로 다시 조회해 서버 상태에 맞춘다.
  */
 export function useActiveFocusSession() {
   const authenticated = useAuthSession((state) => state.status === 'authenticated');
@@ -26,7 +26,15 @@ export function useActiveFocusSession() {
     queryKey: activeFocusSessionQueryKey,
     queryFn: getActiveFocusSession,
     enabled: authenticated,
-    refetchInterval: POLLING_INTERVAL_MS,
+    refetchInterval: ({ state }) => {
+      const phaseEndsAt = state.data?.session?.phaseEndsAt;
+      const serverTime = state.data?.serverTime;
+      if (!phaseEndsAt || !serverTime) return POLLING_INTERVAL_MS;
+      const leftMs =
+        Date.parse(phaseEndsAt) - Date.parse(serverTime) - (Date.now() - state.dataUpdatedAt);
+      // 서버 반영이 조금 늦어 같은 단계가 다시 와도 1초보다 자주 조회하지 않는다.
+      return Math.min(POLLING_INTERVAL_MS, Math.max(leftMs, 1000));
+    },
   });
 }
 

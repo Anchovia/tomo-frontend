@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { apiClient, type ApiErrorCode, isApiError } from '@/shared/api';
+import { apiClient } from '@/shared/api';
 
 import type {
   FocusSessionAction,
@@ -50,39 +50,35 @@ async function linkFocusSessionTodo({ sessionId, todoId }: { sessionId: string; 
   return response.data;
 }
 
-// 상태를 바꿨거나, 화면이 아는 상태가 서버와 달라 거절됐으면 활성 세션을 다시 받아 맞춘다.
-function useSyncActiveSession(staleCode: ApiErrorCode) {
+// 실패해도 서버에는 반영됐을 수 있어서, 결과와 상관없이 요청이 끝나면 활성 세션을 다시 받아 맞춘다.
+// 화면이 아는 상태가 서버와 달라 거절된 경우도 여기서 함께 맞춰진다.
+function useSyncActiveSession() {
   const queryClient = useQueryClient();
-  const sync = () => queryClient.invalidateQueries({ queryKey: activeFocusSessionQueryKey });
   return {
-    onSuccess: sync,
-    onError: (error: Error) => {
-      if (isApiError(error) && error.code === staleCode) void sync();
-    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: activeFocusSessionQueryKey }),
   };
 }
 
-/** 집중 세션 시작. 이미 진행 중인 세션이 있어 거절되면 활성 세션을 다시 받는다. */
 export function useStartFocusSession() {
   return useMutation({
     mutationFn: startFocusSession,
-    ...useSyncActiveSession('FOCUS_SESSION_ALREADY_ACTIVE'),
+    ...useSyncActiveSession(),
   });
 }
 
-/** 일시정지, 재개, 중단, 완료. 지금 상태에서 할 수 없는 동작이라 거절되면 활성 세션을 다시 받는다. */
+/** 일시정지, 재개, 중단, 완료에 쓴다. */
 export function useUpdateFocusSessionStatus() {
   return useMutation({
     mutationFn: updateFocusSessionStatus,
-    ...useSyncActiveSession('INVALID_FOCUS_SESSION_STATE'),
+    ...useSyncActiveSession(),
   });
 }
 
-/** 마지막 회차 연장. 연장 대기 상태가 아니거나 복구 기한이 지나 거절되면 활성 세션을 다시 받는다. */
+/** 마지막 회차가 끝나 연장 대기 중일 때만 쓸 수 있다. */
 export function useExtendFocusSession() {
   return useMutation({
     mutationFn: extendFocusSession,
-    ...useSyncActiveSession('FOCUS_SESSION_EXTENSION_CONFLICT'),
+    ...useSyncActiveSession(),
   });
 }
 

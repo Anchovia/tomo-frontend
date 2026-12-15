@@ -35,6 +35,7 @@ export function useActiveFocusSession() {
       // 서버 반영이 조금 늦어 같은 단계가 다시 와도 1초보다 자주 조회하지 않는다.
       return Math.min(POLLING_INTERVAL_MS, Math.max(leftMs, 1000));
     },
+    refetchIntervalInBackground: true,
   });
 }
 

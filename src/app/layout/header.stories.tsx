@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { MemoryRouter } from 'react-router';
 import { expect, fn, screen, userEvent } from 'storybook/test';
 
 import { NotificationItem, useNotificationStore } from '@/entities/notification';
@@ -33,6 +34,14 @@ const meta = {
   },
   argTypes: { notifications: { control: false } },
   parameters: { layout: 'fullscreen' },
+  // 로고·메뉴가 라우터 링크라서 라우터 안에서 그린다.
+  decorators: [
+    (Story) => (
+      <MemoryRouter>
+        <Story />
+      </MemoryRouter>
+    ),
+  ],
 } satisfies Meta<typeof Header>;
 
 export default meta;

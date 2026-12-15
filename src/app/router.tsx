@@ -1,8 +1,26 @@
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, Navigate } from 'react-router';
 
+import { CalendarPage } from '@/pages/calendar';
+import { FocusPage } from '@/pages/focus';
+import { FocusResultPage } from '@/pages/focus-result';
+import { LoginPage } from '@/pages/login';
+import { NotificationsPage } from '@/pages/notifications';
+import { OAuthCallbackPage } from '@/pages/oauth-callback';
+import { PrivacyPage } from '@/pages/privacy';
+import { RecordsPage } from '@/pages/records';
+import { SettingsPage } from '@/pages/settings';
+import { SignupPage } from '@/pages/signup';
+import { StatsPage } from '@/pages/stats';
 import { ErrorPage, NotFoundPage } from '@/pages/status';
+import { TermsPage } from '@/pages/terms';
+import { TodoPage } from '@/pages/todo';
 
 import { RootLayout } from './layout/root-layout';
+import { GuestOnly, HomeOrLanding, RequireAuth, SignupOnly } from './routes/route-guards';
+import type { RouteHandle } from './routes/route-handle';
+
+// 로그인·가입 과정 화면은 비로그인 헤더에서 로그인 버튼을 숨긴다.
+const authFlow: RouteHandle = { authFlow: true };
 
 export const router = createBrowserRouter([
   {
@@ -11,7 +29,44 @@ export const router = createBrowserRouter([
     children: [
       {
         errorElement: <ErrorPage />,
-        children: [{ path: '*', element: <NotFoundPage /> }],
+        children: [
+          { index: true, element: <HomeOrLanding /> },
+          {
+            element: <GuestOnly />,
+            handle: authFlow,
+            children: [
+              { path: 'login', element: <LoginPage /> },
+              { path: 'auth/kakao/callback', element: <OAuthCallbackPage provider="kakao" /> },
+              { path: 'auth/google/callback', element: <OAuthCallbackPage provider="google" /> },
+            ],
+          },
+          {
+            element: <SignupOnly />,
+            handle: authFlow,
+            children: [{ path: 'signup', element: <SignupPage /> }],
+          },
+          {
+            element: <RequireAuth />,
+            children: [
+              { path: 'todo', element: <TodoPage /> },
+              { path: 'calendar', element: <CalendarPage /> },
+              { path: 'focus', element: <FocusPage /> },
+              { path: 'focus/:sessionId/result', element: <FocusResultPage /> },
+              { path: 'records', element: <RecordsPage /> },
+              { path: 'stats', element: <StatsPage /> },
+              { path: 'notifications', element: <NotificationsPage /> },
+              { path: 'settings', element: <Navigate to="/settings/profile" replace /> },
+              { path: 'settings/profile', element: <SettingsPage section="PROFILE" /> },
+              {
+                path: 'settings/notifications',
+                element: <SettingsPage section="NOTIFICATION" />,
+              },
+            ],
+          },
+          { path: 'terms', element: <TermsPage /> },
+          { path: 'privacy', element: <PrivacyPage /> },
+          { path: '*', element: <NotFoundPage /> },
+        ],
       },
     ],
   },

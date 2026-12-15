@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link, useLinkClickHandler } from 'react-router';
 
 import {
   NotificationPanel,
@@ -40,14 +41,12 @@ export function Header({
         본문 바로가기
       </a>
       <div className="mx-auto flex h-full max-w-content items-center gap-48">
-        <a href={homeHref} aria-label="홈" className="shrink-0">
+        <Link to={homeHref} aria-label="홈" className="shrink-0">
           <Logo />
-        </a>
+        </Link>
         <nav aria-label="주 메뉴" className="flex flex-1 gap-4">
           {menus.map((menu) => (
-            <NavItem key={menu.href} href={menu.href} active={menu.active}>
-              {menu.label}
-            </NavItem>
+            <HeaderNavItem key={menu.href} menu={menu} />
           ))}
         </nav>
         <div className="flex items-center gap-12">
@@ -80,5 +79,15 @@ export function Header({
         </div>
       </div>
     </header>
+  );
+}
+
+// 메뉴 이동은 새로고침 없이 라우터로 처리한다. 새 탭 열기 같은 기본 동작은 그대로 둔다.
+function HeaderNavItem({ menu }: { menu: HeaderMenu }) {
+  const handleClick = useLinkClickHandler(menu.href);
+  return (
+    <NavItem href={menu.href} active={menu.active} onClick={handleClick}>
+      {menu.label}
+    </NavItem>
   );
 }

@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+
 import { Button, Logo } from '@/shared/ui';
 
 export type HeaderGuestProps = {
@@ -12,9 +14,9 @@ export function HeaderGuest({ homeHref, showActions = true, onLogin, onStart }: 
   return (
     <header className="h-64 border-b border-border-subtle bg-bg-page">
       <div className="mx-auto flex h-full max-w-content items-center justify-between">
-        <a href={homeHref} aria-label="홈">
+        <Link to={homeHref} aria-label="홈">
           <Logo />
-        </a>
+        </Link>
         {showActions && (
           <div className="flex gap-12">
             <Button variant="ghost" onClick={onLogin}>

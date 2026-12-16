@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 
+import { useTodos } from '@/entities/todo';
 import {
   type ActiveFocusSession,
   type FocusSetting,
@@ -23,8 +24,16 @@ export function FocusPage() {
   const remainingSeconds = useRemainingSeconds();
   const startSession = useStartFocusSession();
   const updateStatus = useUpdateFocusSessionStatus();
+  const { data: todayTodos, isError: isTodayTodosError } = useTodos({ status: 'TODAY' });
+  const { data: upcomingTodos, isError: isUpcomingTodosError } = useTodos({ status: 'EXPECTED' });
   const session = data?.session ?? null;
   const disconnected = session !== null && (isError || fetchStatus === 'paused');
+
+  useEffect(() => {
+    if (isTodayTodosError || isUpcomingTodosError) {
+      toast('To-do를 불러오지 못했어요', { icon: 'info' });
+    }
+  }, [isTodayTodosError, isUpcomingTodosError]);
 
   const [lost, setLost] = useState<{ session: ActiveFocusSession; seenAt: number } | null>(null);
   const [expired, setExpired] = useState<{ session: ActiveFocusSession; seenAt: number } | null>(
@@ -143,8 +152,8 @@ export function FocusPage() {
         <>
           <h1 className="text-heading-1 text-text-primary">집중 시작</h1>
           <SetupCard
-            today={[]}
-            upcoming={[]}
+            today={todayTodos?.todo.filter((todo) => !todo.completed) ?? []}
+            upcoming={upcomingTodos?.todo.filter((todo) => !todo.completed) ?? []}
             onAddTodo={() => navigate('/todo')}
             onStart={handleStart}
             pending={startSession.isPending}

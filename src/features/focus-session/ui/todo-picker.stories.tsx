@@ -1,20 +1,20 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { expect, fn, screen, userEvent } from 'storybook/test';
+import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import type { Todo } from '@/entities/todo';
 
 import { TodoPicker } from './todo-picker';
 
-const todo = (id: number, title: string, category: string, dueDate: string): Todo => ({
-  id,
+const todo = (todoId: number, title: string, name: string, dueDate: string): Todo => ({
+  todoId,
   title,
-  status: 'OPEN',
-  priority: null,
-  category: { id, name: category },
+  priority: 'MEDIUM',
+  name,
   dueDate,
+  completed: false,
   estimatedMinutes: 25,
-  alarmTime: null,
+  reminderAt: null,
 });
 
 const today = [
@@ -63,6 +63,22 @@ export const Open: Story = {
   },
 };
 
+export const NoTodos: Story = {
+  args: { today: [], upcoming: [] },
+  play: async ({ canvas, args }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '무엇에 몰입할까요?' }));
+
+    const items = await screen.findAllByRole('menuitem');
+    await expect(items.map((item) => item.textContent?.trim())).toEqual([
+      '새 To-do 추가',
+      '할 일 없이 시작',
+    ]);
+
+    await userEvent.click(screen.getByRole('menuitem', { name: '할 일 없이 시작' }));
+    await expect(args.onSelect).toHaveBeenCalledWith(null);
+  },
+};
+
 export const KeyboardSelect: Story = {
   play: async ({ canvas, args }) => {
     const trigger = canvas.getByRole('button', { name: '무엇에 몰입할까요?' });
@@ -71,18 +87,15 @@ export const KeyboardSelect: Story = {
     await screen.findByRole('menu');
     await userEvent.keyboard('{Escape}');
     await expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+
     await userEvent.keyboard('{Enter}');
-    await screen.findByRole('menu');
-    await userEvent.keyboard('{ArrowDown}{Enter}');
+    const menu = await screen.findByRole('menu');
+    // 키보드로 열면 첫 항목에 포커스가 간다. 포커스가 잡힌 걸 확인한 뒤 고른다.
+    const first = within(menu).getByRole('menuitem', { name: /홈 화면 와이어프레임/ });
+    await waitFor(() => expect(first).toHaveFocus());
+    await userEvent.keyboard('{Enter}');
+
     await expect(args.onSelect).toHaveBeenCalledWith(today[0]);
     await expect(canvas.getByText('To-do 연결됨 · 오늘 마감')).toBeInTheDocument();
-  },
-};
-
-export const NoTodos: Story = {
-  args: { today: [], upcoming: [] },
-  play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole('button', { name: '무엇에 몰입할까요?' }));
-    await expect(await screen.findAllByRole('menuitem')).toHaveLength(2);
   },
 };

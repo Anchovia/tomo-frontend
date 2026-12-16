@@ -13,7 +13,14 @@ import {
   MenuSeparator,
 } from '@/shared/ui';
 
-import { formatTodoDueDate, Todo, TODO_PRIORITY_LABEL, TodoPriority } from '../model/todo';
+import {
+  formatTodoDueDate,
+  formatTodoReminderTime,
+  getTodoCategoryLabel,
+  type Todo,
+  TODO_PRIORITY_LABEL,
+  type TodoPriority,
+} from '../model/todo';
 
 const PRIORITY_TONE: Record<TodoPriority, NonNullable<BadgeProps['tone']>> = {
   HIGH: 'tomato',
@@ -43,7 +50,7 @@ export function TodoItem({
   onDelete,
   className,
 }: TodoItemProps) {
-  const done = todo.status === 'DONE';
+  const done = todo.completed;
   const canFocus = !done && Boolean(onFocusStart);
   const hasMenu = Boolean(onEdit) || canFocus || Boolean(onDelete);
 
@@ -88,19 +95,17 @@ export function TodoItem({
         )}
 
         <div className="flex min-w-0 items-center gap-8 text-caption whitespace-nowrap text-text-secondary">
-          {todo.priority && (
-            <Badge tone={PRIORITY_TONE[todo.priority]}>
-              우선순위 {TODO_PRIORITY_LABEL[todo.priority]}
-            </Badge>
-          )}
-          {todo.category && <Badge>{todo.category.name}</Badge>}
+          <Badge tone={PRIORITY_TONE[todo.priority]}>
+            우선순위 {TODO_PRIORITY_LABEL[todo.priority]}
+          </Badge>
+          <Badge>{getTodoCategoryLabel(todo.name)}</Badge>
           <span>
             {formatTodoDueDate(todo.dueDate)} 마감 · 예상 {todo.estimatedMinutes}분
           </span>
-          {todo.alarmTime && (
+          {todo.reminderAt && (
             <span className="flex items-center gap-2">
               <Icon name="bell" className="size-3.5" />
-              {todo.alarmTime}
+              {formatTodoReminderTime(todo.reminderAt)}
             </span>
           )}
         </div>

@@ -29,7 +29,7 @@ export type SetupCardProps = {
 export function SetupCard({ today, upcoming, onAddTodo, onStart, pending }: SetupCardProps) {
   const [todoId, setTodoId] = useState<number | null>(null);
   // 목록에서 사라진 To-do는 선택에서도 빠지도록 id로 찾는다.
-  const todo = [...today, ...upcoming].find(({ id }) => id === todoId) ?? null;
+  const todo = [...today, ...upcoming].find((item) => item.todoId === todoId) ?? null;
   const [focusMinutes, setFocusMinutes] = useState(25);
   const [breakMinutes, setBreakMinutes] = useState(5);
   const [cycles, setCycles] = useState(4);
@@ -42,7 +42,7 @@ export function SetupCard({ today, upcoming, onAddTodo, onStart, pending }: Setu
           selected={todo}
           today={today}
           upcoming={upcoming}
-          onSelect={(next) => setTodoId(next?.id ?? null)}
+          onSelect={(next) => setTodoId(next?.todoId ?? null)}
           onAddTodo={onAddTodo}
         />
         <div className="flex items-center gap-16">
@@ -81,7 +81,7 @@ export function SetupCard({ today, upcoming, onAddTodo, onStart, pending }: Setu
             className="flex-1"
             disabled={pending}
             onClick={() =>
-              onStart({ focusMinutes, breakMinutes, cycles, todoId: todo?.id ?? null })
+              onStart({ focusMinutes, breakMinutes, cycles, todoId: todo?.todoId ?? null })
             }
           >
             집중 시작

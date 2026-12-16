@@ -7,14 +7,14 @@ import type { Todo } from '@/entities/todo';
 import { SetupCard } from './setup-card';
 
 const todo: Todo = {
-  id: 1,
+  todoId: 1,
   title: '홈 화면 와이어프레임 다듬기',
-  status: 'OPEN',
-  priority: null,
-  category: { id: 1, name: '디자인' },
+  name: '디자인',
+  priority: 'HIGH',
   dueDate: '2026-11-24',
+  completed: false,
+  reminderAt: '2026-11-24T10:30:00+09:00',
   estimatedMinutes: 25,
-  alarmTime: null,
 };
 
 const meta = {

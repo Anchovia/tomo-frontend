@@ -11,9 +11,9 @@ const meta = {
     view: { type: 'TODAY' },
     counts: { today: 4, expected: 4, all: 12 },
     categories: [
-      { id: 1, name: '디자인', todoCount: 4 },
-      { id: 2, name: '학습', todoCount: 4 },
-      { id: 3, name: '개인', todoCount: 4 },
+      { categoryId: 1, name: '디자인', todoCount: 4 },
+      { categoryId: 2, name: '학습', todoCount: 4 },
+      { categoryId: 3, name: '개인', todoCount: 4 },
     ],
     onViewChange: fn(),
     onManageCategories: fn(),

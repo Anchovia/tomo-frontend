@@ -7,10 +7,7 @@ import { Button, DatePicker, Input, Select, SelectItem } from '@/shared/ui';
 
 import { EMPTY_TODO_FORM, todoFormSchema, TodoFormValues } from '../model/todo-form';
 
-const NO_CATEGORY = 'NONE';
-
 const PRIORITY_OPTIONS = [
-  { value: 'NONE', label: '없음' },
   { value: 'HIGH', label: '높음' },
   { value: 'MEDIUM', label: '보통' },
   { value: 'LOW', label: '낮음' },
@@ -18,7 +15,8 @@ const PRIORITY_OPTIONS = [
 
 export type TodoFormProps = {
   mode: 'create' | 'edit';
-  categories: { id: number; name: string }[];
+  categories: { categoryId: number; name: string }[];
+  categoriesLoaded: boolean;
   defaultValues?: TodoFormValues;
   onSubmit: (values: TodoFormValues) => Promise<void> | void;
   onCancel: () => void;
@@ -36,6 +34,7 @@ function RequiredLabel({ children }: { children: string }) {
 export function TodoForm({
   mode,
   categories,
+  categoriesLoaded,
   defaultValues = EMPTY_TODO_FORM,
   onSubmit,
   onCancel,
@@ -51,14 +50,19 @@ export function TodoForm({
   } = useForm<TodoFormValues>({
     resolver: zodResolver(todoFormSchema),
     defaultValues,
+    // 서버 값이 바뀌면 입력되지 않은 칸만 최신 값으로 바꾼다
+    // 입력중인 칸은 그래도 두어 다시 마운트할 때처럼 입력이 사라지지 않는다
+    values: defaultValues,
+    resetOptions: { keepDirtyValues: true },
   });
 
   useEffect(() => {
-    const current = getValues('categoryId');
-    if (current && !categories.some((category) => String(category.id) === current)) {
-      setValue('categoryId', '', { shouldDirty: true });
+    if (!categoriesLoaded) return;
+    const current = getValues('categoryName');
+    if (current && !categories.some((category) => category.name === current)) {
+      setValue('categoryName', '', { shouldDirty: true });
     }
-  }, [categories, getValues, setValue]);
+  }, [categories, categoriesLoaded, getValues, setValue]);
 
   return (
     <form
@@ -78,18 +82,18 @@ export function TodoForm({
       <div className="grid grid-cols-2 items-start gap-x-16 gap-y-20">
         <Controller
           control={control}
-          name="categoryId"
+          name="categoryName"
           render={({ field }) => (
             <Select
-              label="카테고리"
+              label={<RequiredLabel>카테고리</RequiredLabel>}
               placeholder="선택하거나 새로 만들기"
-              helper="카테고리는 직접 만들어요 · 선택 안 해도 돼요"
               value={field.value}
-              onValueChange={(value) => field.onChange(value === NO_CATEGORY ? '' : value)}
+              onValueChange={field.onChange}
+              status={errors.categoryName ? 'error' : 'default'}
+              helper={errors.categoryName?.message}
             >
-              {field.value && <SelectItem value={NO_CATEGORY}>선택 안 함</SelectItem>}
               {categories.map((category) => (
-                <SelectItem key={category.id} value={String(category.id)}>
+                <SelectItem key={category.categoryId} value={category.name}>
                   {category.name}
                 </SelectItem>
               ))}
@@ -101,12 +105,7 @@ export function TodoForm({
           control={control}
           name="priority"
           render={({ field }) => (
-            <Select
-              label="우선순위"
-              value={field.value}
-              onValueChange={field.onChange}
-              className={cn(field.value === 'NONE' && '[&_[role=combobox]]:text-text-muted')}
-            >
+            <Select label="우선순위" value={field.value} onValueChange={field.onChange}>
               {PRIORITY_OPTIONS.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
                   {option.label}

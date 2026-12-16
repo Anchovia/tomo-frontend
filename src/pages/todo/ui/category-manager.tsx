@@ -5,7 +5,13 @@ import { useForm } from 'react-hook-form';
 import { cn } from '@/shared/lib';
 import { Button, ConfirmDialog, Input } from '@/shared/ui';
 
-import { Category, CategoryNameValues, createCategoryNameSchema } from '../model/category';
+import { getCategoryErrorMessage } from '../api/category-query';
+import {
+  type Category,
+  CATEGORY_NAME_MAX_LENGTH,
+  type CategoryNameValues,
+  createCategoryNameSchema,
+} from '../model/category';
 import { CategoryRow } from './category-row';
 import { CategoryRowEditor } from './category-row-editor';
 
@@ -27,7 +33,7 @@ export function CategoryManager({
   const inputId = useId();
   const [editingId, setEditingId] = useState<number | null>(null);
   const [deleting, setDeleting] = useState<Category | null>(null);
-  const [deleteFailed, setDeleteFailed] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const names = useMemo(() => categories.map((category) => category.name), [categories]);
   const schema = useMemo(() => createCategoryNameSchema(names), [names]);
@@ -36,6 +42,7 @@ export function CategoryManager({
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<CategoryNameValues>({
     resolver: zodResolver(schema),
@@ -43,8 +50,12 @@ export function CategoryManager({
   });
 
   const submit = handleSubmit(async ({ name }) => {
-    await onAdd(name);
-    reset();
+    try {
+      await onAdd(name);
+      reset();
+    } catch (error) {
+      setError('name', { message: getCategoryErrorMessage(error) });
+    }
   });
 
   return (
@@ -60,7 +71,9 @@ export function CategoryManager({
             placeholder="예: 토익, 졸업 작품"
             className="flex-1"
             status={errors.name ? 'error' : 'default'}
-            helper={errors.name?.message ?? '1~10자 · 같은 이름은 만들 수 없어요'}
+            helper={
+              errors.name?.message ?? `1~${CATEGORY_NAME_MAX_LENGTH}자 · 같은 이름은 만들 수 없어요`
+            }
             {...register('name')}
           />
 
@@ -79,8 +92,8 @@ export function CategoryManager({
           )}
         >
           {categories.map((category) => (
-            <li key={category.id}>
-              {editingId === category.id ? (
+            <li key={category.categoryId}>
+              {editingId === category.categoryId ? (
                 <CategoryRowEditor
                   defaultName={category.name}
                   otherNames={names.filter((name) => name !== category.name)}
@@ -94,9 +107,9 @@ export function CategoryManager({
                 <CategoryRow
                   name={category.name}
                   todoCount={category.todoCount}
-                  onEdit={() => setEditingId(category.id)}
+                  onEdit={() => setEditingId(category.categoryId)}
                   onDelete={() => {
-                    setDeleteFailed(false);
+                    setDeleteError(null);
                     setDeleting(category);
                   }}
                 />
@@ -113,9 +126,9 @@ export function CategoryManager({
           <>
             이 카테고리의 To-do {deleting?.todoCount ?? 0}개는 지워지지 않고 '카테고리 없음'으로
             옮겨져요.
-            {deleteFailed && (
+            {deleteError && (
               <span role="alert" className="mt-8 block text-text-danger">
-                삭제하지 못했어요. 잠시 후 다시 시도해 주세요.
+                {deleteError}
               </span>
             )}
           </>
@@ -124,11 +137,11 @@ export function CategoryManager({
         confirmLabel="삭제하기"
         onConfirm={async () => {
           if (!deleting) return;
-          setDeleteFailed(false);
+          setDeleteError(null);
           try {
             await onDelete(deleting);
           } catch (error) {
-            setDeleteFailed(true);
+            setDeleteError(getCategoryErrorMessage(error));
             throw error;
           }
         }}

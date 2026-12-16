@@ -6,7 +6,7 @@ export type TodoView =
   | { type: 'CALENDAR' };
 
 export type TodoSidebarCategory = {
-  id: number;
+  categoryId: number;
   name: string;
   todoCount: number;
 };
@@ -73,11 +73,11 @@ export function TodoSidebar({
       >
         {categories.map((category) => (
           <SideNavItem
-            key={category.id}
+            key={category.categoryId}
             label={category.name}
             count={category.todoCount}
-            active={view.type === 'CATEGORY' && view.categoryId === category.id}
-            onClick={() => onViewChange({ type: 'CATEGORY', categoryId: category.id })}
+            active={view.type === 'CATEGORY' && view.categoryId === category.categoryId}
+            onClick={() => onViewChange({ type: 'CATEGORY', categoryId: category.categoryId })}
           />
         ))}
       </SideNavGroup>

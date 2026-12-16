@@ -1,4 +1,4 @@
-import type { Todo } from '@/entities/todo';
+import { getTodoCategoryLabel, type Todo } from '@/entities/todo';
 import { cn } from '@/shared/lib';
 import { Badge, DropdownMenu, DropdownMenuTrigger, Icon } from '@/shared/ui';
 
@@ -12,7 +12,9 @@ export type TodoPickerProps = TodoMenuProps & {
 export function TodoPicker({ selected, today, upcoming, onSelect, onAddTodo }: TodoPickerProps) {
   const due =
     selected &&
-    (today.some((todo) => todo.id === selected.id) ? '오늘' : formatShortDate(selected.dueDate));
+    (today.some((todo) => todo.todoId === selected.todoId)
+      ? '오늘'
+      : formatShortDate(selected.dueDate));
 
   return (
     <DropdownMenu>
@@ -25,7 +27,7 @@ export function TodoPicker({ selected, today, upcoming, onSelect, onAddTodo }: T
           )}
         >
           {selected ? selected.title : '무엇에 몰입할까요?'}
-          {selected?.category && <Badge>{selected.category.name}</Badge>}
+          {selected && <Badge>{getTodoCategoryLabel(selected.name)}</Badge>}
           <Icon name="chevron-down" className="size-[22px] text-text-secondary" />
         </DropdownMenuTrigger>
         <p

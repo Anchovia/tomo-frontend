@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { cn } from '@/shared/lib';
 import { IconButton, Input } from '@/shared/ui';
 
+import { getCategoryErrorMessage } from '../api/category-query';
 import { CategoryNameValues, createCategoryNameSchema } from '../model/category';
 
 export type CategoryRowEditorProps = {
@@ -46,8 +47,8 @@ export function CategoryRowEditor({
     }
     try {
       await onSave(name);
-    } catch {
-      setError('name', { message: '이름을 바꾸지 못했어요. 다시 시도해 주세요.' });
+    } catch (error) {
+      setError('name', { message: getCategoryErrorMessage(error) });
     }
   });
 

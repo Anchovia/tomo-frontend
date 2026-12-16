@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/shared/api';
 
 import type {
+  ActiveFocusSessionResponse,
   FocusSessionAction,
   FocusSessionStatusResponse,
   FocusSessionTodoResponse,
@@ -68,8 +69,25 @@ export function useStartFocusSession() {
 
 /** 일시정지, 재개, 중단, 완료에 쓴다. */
 export function useUpdateFocusSessionStatus() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: updateFocusSessionStatus,
+    onSuccess: (res) =>
+      queryClient.setQueryData<ActiveFocusSessionResponse>(activeFocusSessionQueryKey, (prev) => {
+        if (!prev?.session) return prev;
+        if (res.status === 'STOPPED' || res.status === 'COMPLETED') return { session: null };
+        return {
+          serverTime: res.serverTime,
+          session: {
+            ...prev.session,
+            status: res.status,
+            currentCycle: res.currentCycle,
+            remainingCycles: res.remainingCycles,
+            phaseRemainingSeconds: res.phaseRemainingSeconds ?? prev.session.phaseRemainingSeconds,
+            phaseEndsAt: res.phaseEndsAt,
+          },
+        };
+      }),
     ...useSyncActiveSession(),
   });
 }

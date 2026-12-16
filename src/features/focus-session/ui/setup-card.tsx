@@ -23,9 +23,10 @@ export type SetupCardProps = {
   onAddTodo: () => void;
   // 랜딩의 로그인 이동, 이미 진행 중인 세션(409) 안내는 호출부에서 처리한다.
   onStart: (setting: FocusSetting) => void;
+  pending?: boolean;
 };
 
-export function SetupCard({ today, upcoming, onAddTodo, onStart }: SetupCardProps) {
+export function SetupCard({ today, upcoming, onAddTodo, onStart, pending }: SetupCardProps) {
   const [todoId, setTodoId] = useState<number | null>(null);
   // 목록에서 사라진 To-do는 선택에서도 빠지도록 id로 찾는다.
   const todo = [...today, ...upcoming].find(({ id }) => id === todoId) ?? null;
@@ -78,6 +79,7 @@ export function SetupCard({ today, upcoming, onAddTodo, onStart }: SetupCardProp
             size="lg"
             icon="play"
             className="flex-1"
+            disabled={pending}
             onClick={() =>
               onStart({ focusMinutes, breakMinutes, cycles, todoId: todo?.id ?? null })
             }

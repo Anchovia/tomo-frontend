@@ -83,3 +83,10 @@ export const RemovedTodo: Story = {
     await expect(args.onStart).toHaveBeenCalledWith(expect.objectContaining({ todoId: null }));
   },
 };
+
+export const Pending: Story = {
+  args: { pending: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: '집중 시작' })).toBeDisabled();
+  },
+};

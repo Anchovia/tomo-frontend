@@ -1,6 +1,6 @@
 import { skipToken, useQuery } from '@tanstack/react-query';
 
-import { apiClient, useAuthSession } from '@/shared/api';
+import { apiClient, isApiError, useAuthSession } from '@/shared/api';
 
 import type { FocusReflection } from '../model/focus-reflection';
 
@@ -16,5 +16,6 @@ export function useFocusReflection(recordId: number | null) {
   return useQuery({
     queryKey: [...focusReflectionQueryKey, recordId],
     queryFn: authenticated && recordId !== null ? () => getFocusReflection(recordId) : skipToken,
+    retry: (count, error) => !(isApiError(error) && error.status < 500) && count < 3,
   });
 }

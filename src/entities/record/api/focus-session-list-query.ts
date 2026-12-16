@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 
-import { apiClient, useAuthSession } from '@/shared/api';
+import { apiClient, isApiError, useAuthSession } from '@/shared/api';
 
 import type { FocusSessionListParams, FocusSessionListResponse } from '../model/record';
 
@@ -27,5 +27,6 @@ export function useFocusSessionList(params: FocusSessionListParams) {
     getNextPageParam: ({ page, size, totalElements }) =>
       (page + 1) * size < totalElements ? page + 1 : undefined,
     enabled: authenticated,
+    retry: (count, error) => !(isApiError(error) && error.status < 500) && count < 3,
   });
 }

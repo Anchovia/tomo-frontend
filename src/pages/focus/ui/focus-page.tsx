@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import {
+  type ActiveFocusSession,
   type FocusSetting,
   SetupCard,
   useActiveFocusSession,
@@ -25,13 +26,15 @@ export function FocusPage() {
   const session = data?.session ?? null;
   const disconnected = session !== null && (isError || fetchStatus === 'paused');
 
-  const [lost, setLost] = useState<{ sessionId: string; seenAt: number } | null>(null);
-  const [expiredSessionId, setExpiredSessionId] = useState<string | null>(null);
-  if (session && disconnected && lost?.sessionId !== session.sessionId) {
-    setLost({ sessionId: session.sessionId, seenAt: dataUpdatedAt });
+  const [lost, setLost] = useState<{ session: ActiveFocusSession; seenAt: number } | null>(null);
+  const [expired, setExpired] = useState<{ session: ActiveFocusSession; seenAt: number } | null>(
+    null,
+  );
+  if (session && disconnected && lost?.session.sessionId !== session.sessionId) {
+    setLost({ session, seenAt: dataUpdatedAt });
   }
   if (lost && dataUpdatedAt > lost.seenAt) {
-    if (!session) setExpiredSessionId(lost.sessionId);
+    if (!session) setExpired(lost);
     setLost(null);
   }
 
@@ -51,9 +54,9 @@ export function FocusPage() {
 
   const dialog = (
     <ConfirmDialog
-      open={expiredSessionId !== null}
+      open={expired !== null}
       onOpenChange={(open) => {
-        if (!open) setExpiredSessionId(null);
+        if (!open) setExpired(null);
       }}
       title="연결이 끊겨 집중이 종료됐어요"
       description={
@@ -64,11 +67,22 @@ export function FocusPage() {
         </>
       }
       confirmLabel="확인"
-      onConfirm={() => navigate(`/focus/${expiredSessionId}/result`)}
+      onConfirm={() => navigate(`/focus/${expired?.session.sessionId}/result`)}
     />
   );
 
-  if (session && remainingSeconds !== null) {
+  const shown =
+    session && remainingSeconds !== null
+      ? { session, remainingSeconds, disconnected, lastSeenAt: dataUpdatedAt }
+      : expired && {
+          session: expired.session,
+          remainingSeconds: expired.session.phaseRemainingSeconds,
+          disconnected: true,
+          lastSeenAt: expired.seenAt,
+        };
+
+  if (shown) {
+    const { session } = shown;
     const handleStop = async () => {
       try {
         await updateStatus.mutateAsync({ sessionId: session.sessionId, action: 'STOP' });
@@ -81,11 +95,11 @@ export function FocusPage() {
 
     return (
       <div className="mx-auto flex w-full max-w-content flex-1 flex-col items-center justify-center gap-24 py-48">
-        {disconnected && <DisconnectedBanner lastSeenAt={dataUpdatedAt} />}
+        {shown.disconnected && <DisconnectedBanner lastSeenAt={shown.lastSeenAt} />}
         <FocusStage
           session={session}
-          remainingSeconds={remainingSeconds}
-          disconnected={disconnected}
+          remainingSeconds={shown.remainingSeconds}
+          disconnected={shown.disconnected}
           onPause={() =>
             updateStatus.mutate(
               { sessionId: session.sessionId, action: 'PAUSE' },

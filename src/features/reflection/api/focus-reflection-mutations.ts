@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { focusSessionListQueryKey } from '@/entities/record';
+import { focusSessionQueryKeys } from '@/entities/record';
 import { apiClient } from '@/shared/api';
 
 import type {
@@ -33,7 +33,7 @@ function useInvalidateRecords() {
   return {
     onSettled: () =>
       Promise.all([
-        queryClient.invalidateQueries({ queryKey: focusSessionListQueryKey }),
+        queryClient.invalidateQueries({ queryKey: focusSessionQueryKeys.lists() }),
         queryClient.invalidateQueries({ queryKey: focusReflectionQueryKey }),
       ]),
   };

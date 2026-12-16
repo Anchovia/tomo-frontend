@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { apiClient, useAuthSession } from '@/shared/api';
 
 import type { FocusSessionDetail } from '../model/record';
+import { focusSessionQueryKeys } from './focus-session-list-query';
 
 async function getFocusSessionDetail(sessionId: string) {
   const response = await apiClient.get<FocusSessionDetail>(
@@ -14,7 +15,7 @@ async function getFocusSessionDetail(sessionId: string) {
 export function useFocusSessionDetail(sessionId: string) {
   const authenticated = useAuthSession((state) => state.status === 'authenticated');
   return useQuery({
-    queryKey: ['focus-sessions', 'detail', sessionId],
+    queryKey: focusSessionQueryKeys.detail(sessionId),
     queryFn: () => getFocusSessionDetail(sessionId),
     enabled: authenticated,
   });

@@ -1,5 +1,5 @@
 export { useFocusSessionDetail } from './api/focus-session-detail-query';
-export { focusSessionListQueryKey, useFocusSessionList } from './api/focus-session-list-query';
+export { focusSessionQueryKeys, useFocusSessionList } from './api/focus-session-list-query';
 export type {
   FocusRecord,
   FocusRecordResult,

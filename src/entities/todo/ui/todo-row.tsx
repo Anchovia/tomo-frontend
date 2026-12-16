@@ -1,18 +1,18 @@
 import { cn } from '@/shared/lib';
 import { Badge, Checkbox } from '@/shared/ui';
 
-import { Todo } from '../model/todo';
+import { getTodoCategoryLabel, type Todo } from '../model/todo';
 
 export type TodoRowProps = {
   todo: Todo;
-  // 호출 즉시 status 바꿈
+  // 호출 즉시 completed 바꿈
   onToggle: (done: boolean) => void;
   onOpen?: () => void;
   className?: string;
 };
 
 export function TodoRow({ todo, onToggle, onOpen, className }: TodoRowProps) {
-  const done = todo.status === 'DONE';
+  const done = todo.completed;
   const titleClass = cn(
     'min-w-0 flex-1 truncate text-left text-body text-text-primary',
     done && 'text-text-muted',
@@ -51,7 +51,7 @@ export function TodoRow({ todo, onToggle, onOpen, className }: TodoRowProps) {
       ) : (
         <p className={titleClass}>{todo.title}</p>
       )}
-      {todo.category && <Badge>{todo.category.name}</Badge>}
+      <Badge>{getTodoCategoryLabel(todo.name)}</Badge>
       <span className="shrink-0 text-label text-text-secondary">{todo.estimatedMinutes}분</span>
     </div>
   );

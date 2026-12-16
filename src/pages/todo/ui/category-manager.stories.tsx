@@ -6,9 +6,9 @@ import type { Category } from '../model/category';
 import { CategoryManagerDialog } from './category-manager-dialog';
 
 const categories: Category[] = [
-  { id: 1, name: '디자인', todoCount: 4 },
-  { id: 2, name: '학습', todoCount: 4 },
-  { id: 3, name: '개인', todoCount: 4 },
+  { categoryId: 1, name: '디자인', todoCount: 4 },
+  { categoryId: 2, name: '학습', todoCount: 4 },
+  { categoryId: 3, name: '개인', todoCount: 4 },
 ];
 
 const meta = {
@@ -55,17 +55,19 @@ export const Playground: Story = {
           }}
           categories={items}
           onAdd={(name) => {
-            setItems((prev) => [...prev, { id: Date.now(), name, todoCount: 0 }]);
+            setItems((prev) => [...prev, { categoryId: Date.now(), name, todoCount: 0 }]);
             args.onAdd(name);
           }}
           onRename={(category, name) => {
             setItems((prev) =>
-              prev.map((item) => (item.id === category.id ? { ...item, name } : item)),
+              prev.map((item) =>
+                item.categoryId === category.categoryId ? { ...item, name } : item,
+              ),
             );
             args.onRename(category, name);
           }}
           onDelete={(category) => {
-            setItems((prev) => prev.filter((item) => item.id !== category.id));
+            setItems((prev) => prev.filter((item) => item.categoryId !== category.categoryId));
             args.onDelete(category);
           }}
         />
@@ -105,30 +107,32 @@ export const DoneButton: Story = {
 
 export const DeleteFailed: Story = {
   args: { onDelete: fn(() => Promise.reject(new Error('network'))) },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
+  play: async () => {
+    const manager = within(await screen.findByRole('dialog', { name: '카테고리 관리' }));
 
-    await userEvent.click(canvas.getByRole('button', { name: '디자인 삭제' }));
-    const dialog = await screen.findByRole('alertdialog');
-    await userEvent.click(within(dialog).getByRole('button', { name: '삭제하기' }));
+    await userEvent.click(manager.getByRole('button', { name: '디자인 삭제' }));
+    const confirm = await screen.findByRole('alertdialog');
+    await userEvent.click(within(confirm).getByRole('button', { name: '삭제하기' }));
 
     // 창은 열린 채로 실패 문구가 보이고, 다시 시도할 수 있다
-    await expect(await within(dialog).findByRole('alert')).toHaveTextContent('삭제하지 못했어요');
-    await expect(within(dialog).getByRole('button', { name: '삭제하기' })).toBeEnabled();
+    // ApiError가 아닌 실패(네트워크)는 getCategoryErrorMessage가 이 문구를 준다
+    await expect(await within(confirm).findByRole('alert')).toHaveTextContent(
+      '네트워크 연결을 확인해 주세요.',
+    );
+    await expect(within(confirm).getByRole('button', { name: '삭제하기' })).toBeEnabled();
   },
 };
 
 export const RenameFailed: Story = {
   args: { onRename: fn(() => Promise.reject(new Error('network'))) },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
+  play: async () => {
+    const manager = within(await screen.findByRole('dialog', { name: '카테고리 관리' }));
 
-    await userEvent.click(canvas.getByRole('button', { name: '디자인 수정' }));
+    await userEvent.click(manager.getByRole('button', { name: '디자인 수정' }));
     await userEvent.keyboard('UI 디자인{Enter}');
 
-    await expect(
-      await canvas.findByText('이름을 바꾸지 못했어요. 다시 시도해 주세요.'),
-    ).toBeVisible();
-    await expect(canvas.getByRole('textbox', { name: '디자인 새 이름' })).toHaveValue('UI 디자인');
+    // ApiError가 아닌 실패(네트워크)는 getCategoryErrorMessage가 이 문구를 준다
+    await expect(await manager.findByText('네트워크 연결을 확인해 주세요.')).toBeVisible();
+    await expect(manager.getByRole('textbox', { name: '디자인 새 이름' })).toHaveValue('UI 디자인');
   },
 };

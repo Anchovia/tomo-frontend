@@ -2,25 +2,25 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, fn, screen, userEvent, within } from 'storybook/test';
 
-import type { Todo } from '@/entities/todo';
+import type { TodoDetail } from '@/entities/todo';
 
 import { TodoFormDialog } from './todo-form-dialog';
 
 const categories = [
-  { id: 1, name: '디자인' },
-  { id: 2, name: '학습' },
-  { id: 3, name: '개인' },
+  { categoryId: 1, name: '디자인' },
+  { categoryId: 2, name: '학습' },
+  { categoryId: 3, name: '개인' },
 ];
 
-const editingTodo: Todo = {
-  id: 1,
+const editingTodo: TodoDetail = {
+  todoId: 1,
   title: '홈 화면 구성 다듬기',
-  status: 'OPEN',
+  name: '디자인',
   priority: 'HIGH',
-  category: { id: 1, name: '디자인' },
   dueDate: '2026-11-24',
+  completed: false,
+  reminderAt: '2026-11-24T10:30:00+09:00',
   estimatedMinutes: 25,
-  alarmTime: '10:30',
 };
 
 const meta = {
@@ -30,6 +30,7 @@ const meta = {
     open: true,
     onOpenChange: fn(),
     categories,
+    categoriesLoaded: true,
     onSubmit: fn(),
   },
   parameters: { layout: 'fullscreen' },
@@ -102,5 +103,18 @@ export const SubmitFailed: Story = {
     await expect(args.onSubmit).toHaveBeenCalledOnce();
     await expect(args.onOpenChange).not.toHaveBeenCalledWith(false);
     await expect(screen.getByRole('dialog', { name: 'To-do 수정' })).toBeInTheDocument();
+  },
+};
+
+// 카테고리를 불러오는 중에는 기존 카테고리를 지우지 않는다
+export const CategoriesLoading: Story = {
+  args: { todo: editingTodo, categories: [], categoriesLoaded: false },
+  play: async ({ args }) => {
+    const dialog = await screen.findByRole('dialog', { name: 'To-do 수정' });
+    await userEvent.click(within(dialog).getByRole('button', { name: '저장' }));
+
+    await expect(args.onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ categoryName: '디자인' }),
+    );
   },
 };

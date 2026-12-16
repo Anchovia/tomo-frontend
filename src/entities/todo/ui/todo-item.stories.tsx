@@ -1,20 +1,20 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { ComponentProps } from 'react';
+import { type ComponentProps, useState } from 'react';
 import { useArgs } from 'storybook/preview-api';
 import { expect, fn, screen, userEvent, within } from 'storybook/test';
 
-import type { Todo, TodoStatus } from '../model/todo';
+import type { Todo } from '../model/todo';
 import { TodoItem } from './todo-item';
 
 const baseTodo: Todo = {
-  id: 1,
+  todoId: 1,
   title: '디자인 컨셉 정리',
-  status: 'OPEN',
+  name: '디자인',
   priority: 'HIGH',
-  category: { id: 1, name: '디자인' },
   dueDate: '2026-11-24',
+  completed: false,
+  reminderAt: '2026-11-24T10:30:00+09:00',
   estimatedMinutes: 25,
-  alarmTime: '10:30',
 };
 
 const meta = {
@@ -41,22 +41,22 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-type StatusArgs = ComponentProps<typeof TodoItem> & { status: TodoStatus };
+type StatusArgs = ComponentProps<typeof TodoItem> & { completed: boolean };
 
 const withStatus: StoryObj<StatusArgs> = {
-  args: { status: 'OPEN' },
+  args: { completed: false },
   argTypes: {
-    status: { control: 'inline-radio', options: ['OPEN', 'DONE'] },
+    completed: { control: 'boolean' },
   },
-  render: function Render({ status, todo, onToggle, ...args }) {
+  render: function Render({ completed, todo, onToggle, ...args }) {
     const [, updateArgs] = useArgs<StatusArgs>();
 
     return (
       <TodoItem
         {...args}
-        todo={{ ...todo, status }}
+        todo={{ ...todo, completed }}
         onToggle={(done) => {
-          updateArgs({ status: done ? 'DONE' : 'OPEN' });
+          updateArgs({ completed: done });
           onToggle?.(done);
         }}
       />
@@ -69,7 +69,7 @@ export const Playground: StoryObj<StatusArgs> = {
 };
 
 export const Done: Story = {
-  args: { todo: { ...baseTodo, status: 'DONE' } },
+  args: { todo: { ...baseTodo, completed: true } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.queryByRole('button', { name: /집중/ })).not.toBeInTheDocument();
@@ -78,16 +78,16 @@ export const Done: Story = {
 
 export const Minimal: Story = {
   args: {
-    todo: { ...baseTodo, priority: null, category: null, alarmTime: null },
+    todo: { ...baseTodo, name: '' },
   },
 };
 
 export const Priorities: Story = {
   render: (args) => (
     <div>
-      <TodoItem {...args} todo={{ ...baseTodo, id: 1, priority: 'HIGH' }} />
-      <TodoItem {...args} todo={{ ...baseTodo, id: 2, priority: 'MEDIUM' }} />
-      <TodoItem {...args} todo={{ ...baseTodo, id: 3, priority: 'LOW' }} />
+      <TodoItem {...args} todo={{ ...baseTodo, todoId: 1, priority: 'HIGH' }} />
+      <TodoItem {...args} todo={{ ...baseTodo, todoId: 2, priority: 'MEDIUM' }} />
+      <TodoItem {...args} todo={{ ...baseTodo, todoId: 3, priority: 'LOW' }} />
     </div>
   ),
 };
@@ -119,11 +119,31 @@ export const RowClick: Story = {
   },
 };
 
-export const Keyboard: StoryObj<StatusArgs> = {
-  ...withStatus,
+// 테스트용: Storybook args를 건드리지 않고 컴포넌트 안에서 토글한다.
+// (updateArgs는 스토리를 다시 마운트해서 play가 잡은 요소와 포커스를 잃는다)
+const withLocalStatus: Story = {
+  render: function Render({ todo, onToggle, ...args }) {
+    const [completed, setCompleted] = useState(todo.completed);
+
+    return (
+      <TodoItem
+        {...args}
+        todo={{ ...todo, completed }}
+        onToggle={(done) => {
+          setCompleted(done);
+          onToggle(done);
+        }}
+      />
+    );
+  },
+};
+
+export const Keyboard: Story = {
+  ...withLocalStatus,
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const checkbox = canvas.getByRole('checkbox');
+    await expect(checkbox).not.toBeChecked();
 
     await userEvent.tab();
     await expect(checkbox).toHaveFocus();

@@ -1,4 +1,4 @@
-import type { Todo } from '@/entities/todo';
+import { getTodoCategoryLabel, type Todo } from '@/entities/todo';
 import {
   Badge,
   DropdownMenuContent,
@@ -32,10 +32,10 @@ export function TodoMenu({ today, upcoming, onSelect, onAddTodo }: TodoMenuProps
               <MenuLabel>{label}</MenuLabel>
               {todos.map((todo) => (
                 <MenuItem
-                  key={todo.id}
+                  key={todo.todoId}
                   meta={
                     <>
-                      {todo.category && <Badge>{todo.category.name}</Badge>}
+                      <Badge>{getTodoCategoryLabel(todo.name)}</Badge>
                       {meta(todo)}
                     </>
                   }

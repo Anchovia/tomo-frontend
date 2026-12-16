@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { skipToken, useQuery } from '@tanstack/react-query';
 
 import { apiClient, useAuthSession } from '@/shared/api';
 
@@ -11,11 +11,10 @@ async function getFocusReflection(recordId: number) {
   return response.data;
 }
 
-export function useFocusReflection(recordId: number) {
+export function useFocusReflection(recordId: number | null) {
   const authenticated = useAuthSession((state) => state.status === 'authenticated');
   return useQuery({
     queryKey: [...focusReflectionQueryKey, recordId],
-    queryFn: () => getFocusReflection(recordId),
-    enabled: authenticated,
+    queryFn: authenticated && recordId !== null ? () => getFocusReflection(recordId) : skipToken,
   });
 }

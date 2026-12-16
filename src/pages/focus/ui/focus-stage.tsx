@@ -105,6 +105,13 @@ export function FocusStage({
               </Button>
             }
             title="집중을 종료할까요?"
+            description={
+              <>
+                지금까지 집중한 시간은 기록돼요.
+                <br />
+                단, 마치지 못한 회차는 뽀모도로 완료 횟수에 포함되지 않아요.
+              </>
+            }
             cancelLabel="계속 집중하기"
             confirmLabel="종료하기"
             onConfirm={onStop}

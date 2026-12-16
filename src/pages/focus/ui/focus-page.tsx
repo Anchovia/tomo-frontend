@@ -56,7 +56,13 @@ export function FocusPage() {
         if (!open) setExpiredSessionId(null);
       }}
       title="연결이 끊겨 집중이 종료됐어요"
-      description="5분 안에 연결이 복구되지 않아 세션이 자동으로 종료됐어요."
+      description={
+        <>
+          5분 안에 연결이 복구되지 않아 세션이 자동으로 종료됐어요.
+          <br />
+          연결이 끊기기 전까지 집중한 시간은 기록돼요.
+        </>
+      }
       confirmLabel="확인"
       onConfirm={() => navigate(`/focus/${expiredSessionId}/result`)}
     />

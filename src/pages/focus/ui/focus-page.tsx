@@ -62,12 +62,16 @@ export function FocusPage() {
 
   if (shown) {
     const { session } = shown;
+    const endedOnServer = async () =>
+      (await refetch()).data?.session?.sessionId !== session.sessionId;
     const handleStop = async () => {
       try {
         await updateStatus.mutateAsync({ sessionId: session.sessionId, action: 'STOP' });
       } catch (error) {
-        toast('집중을 종료하지 못했어요. 다시 시도해 주세요', { icon: 'info' });
-        throw error;
+        if (!(await endedOnServer())) {
+          toast('집중을 종료하지 못했어요. 다시 시도해 주세요', { icon: 'info' });
+          throw error;
+        }
       }
       navigate(`/focus/${session.sessionId}/result`);
     };
@@ -105,8 +109,10 @@ export function FocusPage() {
               { sessionId: session.sessionId, action: 'COMPLETE' },
               {
                 onSuccess: () => navigate(`/focus/${session.sessionId}/result`),
-                onError: () =>
-                  toast('집중을 마치지 못했어요. 다시 시도해 주세요', { icon: 'info' }),
+                onError: async () => {
+                  if (await endedOnServer()) navigate(`/focus/${session.sessionId}/result`);
+                  else toast('집중을 마치지 못했어요. 다시 시도해 주세요', { icon: 'info' });
+                },
               },
             )
           }

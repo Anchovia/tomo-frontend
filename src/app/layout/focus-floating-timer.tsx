@@ -12,7 +12,7 @@ const TIMER_STATE: Record<ActiveFocusSession['status'], FloatingTimerProps['stat
   FOCUSING: 'focus',
   RESTING: 'break',
   PAUSED: 'paused',
-  AWAITING_EXTENSION: 'focus',
+  AWAITING_EXTENSION: 'done',
 };
 
 export function FocusFloatingTimer() {

@@ -1,4 +1,8 @@
-export { useActiveFocusSession, useRemainingSeconds } from './api/active-focus-session-query';
+export {
+  useActiveFocusSession,
+  useFocusSessionConnection,
+  useRemainingSeconds,
+} from './api/active-focus-session-query';
 export {
   useExtendFocusSession,
   useLinkFocusSessionTodo,
@@ -11,6 +15,7 @@ export type {
   FocusSessionStatus,
   StartFocusSessionRequest,
 } from './model/focus-session';
+export { clearLostFocusSession } from './model/lost-focus-session';
 export type { DialProps } from './ui/dial';
 export { Dial } from './ui/dial';
 export type { FloatingTimerProps } from './ui/floating-timer';

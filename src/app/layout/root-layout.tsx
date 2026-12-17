@@ -4,6 +4,7 @@ import { useAuthSession } from '@/shared/api';
 import { Footer } from '@/shared/ui';
 
 import { isAuthFlowHandle } from '../routes/route-handle';
+import { FocusExpiredDialog } from './focus-expired-dialog';
 import { FocusFloatingTimer } from './focus-floating-timer';
 import { HeaderGuest } from './header-guest';
 import { MemberHeader } from './member-header';
@@ -39,7 +40,12 @@ export function RootLayout() {
         onTermsClick={handleTermsClick}
         onPrivacyClick={handlePrivacyClick}
       />
-      {status === 'authenticated' && <FocusFloatingTimer />}
+      {status === 'authenticated' && (
+        <>
+          <FocusFloatingTimer />
+          <FocusExpiredDialog />
+        </>
+      )}
     </>
   );
 }

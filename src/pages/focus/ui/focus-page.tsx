@@ -3,17 +3,17 @@ import { useNavigate } from 'react-router';
 
 import { useTodos } from '@/entities/todo';
 import {
-  type ActiveFocusSession,
   type FocusSetting,
   SetupCard,
   useActiveFocusSession,
   useExtendFocusSession,
+  useFocusSessionConnection,
   useRemainingSeconds,
   useStartFocusSession,
   useUpdateFocusSessionStatus,
 } from '@/features/focus-session';
 import { isApiError } from '@/shared/api';
-import { Banner, ConfirmDialog, toast } from '@/shared/ui';
+import { Banner, toast } from '@/shared/ui';
 
 import { FocusStage } from './focus-stage';
 
@@ -21,33 +21,20 @@ const RECOVERY_MS = 5 * 60_000;
 
 export function FocusPage() {
   const navigate = useNavigate();
-  const { data, isError, fetchStatus, dataUpdatedAt, refetch } = useActiveFocusSession();
+  const { data, isError, refetch } = useActiveFocusSession();
+  const { session, disconnected, lastSeenAt, expired } = useFocusSessionConnection();
   const remainingSeconds = useRemainingSeconds();
   const startSession = useStartFocusSession();
   const updateStatus = useUpdateFocusSessionStatus();
   const extendSession = useExtendFocusSession();
   const { data: todayTodos, isError: isTodayTodosError } = useTodos({ status: 'TODAY' });
   const { data: upcomingTodos, isError: isUpcomingTodosError } = useTodos({ status: 'EXPECTED' });
-  const session = data?.session ?? null;
-  const disconnected = session !== null && (isError || fetchStatus === 'paused');
 
   useEffect(() => {
     if (isTodayTodosError || isUpcomingTodosError) {
       toast('To-do를 불러오지 못했어요', { icon: 'info' });
     }
   }, [isTodayTodosError, isUpcomingTodosError]);
-
-  const [lost, setLost] = useState<{ session: ActiveFocusSession; seenAt: number } | null>(null);
-  const [expired, setExpired] = useState<{ session: ActiveFocusSession; seenAt: number } | null>(
-    null,
-  );
-  if (session && disconnected && lost?.session.sessionId !== session.sessionId) {
-    setLost({ session, seenAt: dataUpdatedAt });
-  }
-  if (lost && dataUpdatedAt > lost.seenAt) {
-    if (!session) setExpired(lost);
-    setLost(null);
-  }
 
   const handleStart = ({ focusMinutes, breakMinutes, cycles, todoId }: FocusSetting) =>
     startSession.mutate(
@@ -63,28 +50,9 @@ export function FocusPage() {
       },
     );
 
-  const dialog = (
-    <ConfirmDialog
-      open={expired !== null}
-      onOpenChange={(open) => {
-        if (!open) setExpired(null);
-      }}
-      title="연결이 끊겨 집중이 종료됐어요"
-      description={
-        <>
-          5분 안에 연결이 복구되지 않아 세션이 자동으로 종료됐어요.
-          <br />
-          연결이 끊기기 전까지 집중한 시간은 기록돼요.
-        </>
-      }
-      confirmLabel="확인"
-      onConfirm={() => navigate(`/focus/${expired?.session.sessionId}/result`)}
-    />
-  );
-
   const shown =
     session && remainingSeconds !== null
-      ? { session, remainingSeconds, disconnected, lastSeenAt: dataUpdatedAt }
+      ? { session, remainingSeconds, disconnected, lastSeenAt }
       : expired && {
           session: expired.session,
           remainingSeconds: expired.session.phaseRemainingSeconds,
@@ -144,7 +112,6 @@ export function FocusPage() {
           }
           pending={extendSession.isPending || updateStatus.isPending}
         />
-        {dialog}
       </div>
     );
   }
@@ -179,7 +146,6 @@ export function FocusPage() {
           />
         </>
       )}
-      {dialog}
     </div>
   );
 }

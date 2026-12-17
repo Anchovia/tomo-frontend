@@ -4,6 +4,11 @@ import { useEffect, useState } from 'react';
 import { apiClient, useAuthSession } from '@/shared/api';
 
 import type { ActiveFocusSessionResponse } from '../model/focus-session';
+import {
+  clearLostFocusSession,
+  setLostFocusSession,
+  useLostFocusSession,
+} from '../model/lost-focus-session';
 
 export const activeFocusSessionQueryKey = ['focus-sessions', 'active'] as const;
 
@@ -59,6 +64,31 @@ export function useRemainingSeconds() {
   const phaseMs = Date.parse(phaseEndsAt) - Date.parse(serverTime);
   const elapsedMs = Math.max(0, now - dataUpdatedAt);
   return Math.max(0, Math.round((phaseMs - elapsedMs) / 1000));
+}
+
+export function useFocusSessionConnection() {
+  const { data, isError, fetchStatus, dataUpdatedAt } = useActiveFocusSession();
+  const lost = useLostFocusSession((state) => state.lost);
+  const session = data?.session ?? null;
+  const disconnected = session !== null && (isError || fetchStatus === 'paused');
+  const reconnected = lost !== null && dataUpdatedAt > lost.seenAt;
+
+  useEffect(() => {
+    if (session && disconnected && lost?.session.sessionId !== session.sessionId) {
+      setLostFocusSession({ session, seenAt: dataUpdatedAt });
+    }
+  }, [session, disconnected, lost, dataUpdatedAt]);
+
+  useEffect(() => {
+    if (reconnected && session) clearLostFocusSession();
+  }, [reconnected, session]);
+
+  return {
+    session,
+    disconnected,
+    lastSeenAt: dataUpdatedAt,
+    expired: reconnected && !session ? lost : null,
+  };
 }
 
 function useNow(enabled: boolean) {

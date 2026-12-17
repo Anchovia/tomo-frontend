@@ -60,3 +60,46 @@ export function getHeatmapLevel(focusMinutes: number): HeatmapLevel {
   if (focusMinutes >= 10) return 1;
   return 0;
 }
+
+export type FocusSessionPeriod = 'DAY' | 'WEEK' | 'MONTH';
+
+export type FocusSessionListParams = {
+  period: FocusSessionPeriod;
+  date?: string;
+};
+
+export type FocusSessionListItem = {
+  sessionId: string;
+  status: FocusRecordResult;
+  focusMinutes: number;
+  breakMinutes: number;
+  repeatCount: number;
+  totalFocusMinutes: number;
+  todoTitle: string | null;
+  recordId: number | null;
+  reflection: string | null;
+  startedAt: string;
+  endedAt: string;
+};
+
+export type FocusSessionListResponse = {
+  session: FocusSessionListItem[];
+  page: number;
+  size: number;
+  totalElements: number;
+};
+
+export type FocusSessionDetail = {
+  sessionId: string;
+  status: FocusRecordResult;
+  focusMinutes: number;
+  breakMinutes: number;
+  repeatCount: number;
+  currentCount: number;
+  totalFocusMinutes: number;
+  totalPausedMinutes: number;
+  totalBreakMinutes: number;
+  todoTitle: string | null;
+  startedAt: string;
+  endedAt: string;
+};

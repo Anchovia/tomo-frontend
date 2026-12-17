@@ -1,4 +1,12 @@
-export type { FocusRecord, FocusRecordResult } from './model/record';
+export { useFocusSessionDetail } from './api/focus-session-detail-query';
+export { focusSessionQueryKeys, useFocusSessionList } from './api/focus-session-list-query';
+export type {
+  FocusRecord,
+  FocusRecordResult,
+  FocusSessionDetail,
+  FocusSessionListItem,
+  FocusSessionPeriod,
+} from './model/record';
 export { formatFocusMinutes, getHeatmapLevel } from './model/record';
 export type { RecordListItemProps } from './ui/record-list-item';
 export { RecordListItem } from './ui/record-list-item';

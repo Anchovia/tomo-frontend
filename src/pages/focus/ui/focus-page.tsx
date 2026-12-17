@@ -7,6 +7,7 @@ import {
   type FocusSetting,
   SetupCard,
   useActiveFocusSession,
+  useExtendFocusSession,
   useRemainingSeconds,
   useStartFocusSession,
   useUpdateFocusSessionStatus,
@@ -24,6 +25,7 @@ export function FocusPage() {
   const remainingSeconds = useRemainingSeconds();
   const startSession = useStartFocusSession();
   const updateStatus = useUpdateFocusSessionStatus();
+  const extendSession = useExtendFocusSession();
   const { data: todayTodos, isError: isTodayTodosError } = useTodos({ status: 'TODAY' });
   const { data: upcomingTodos, isError: isUpcomingTodosError } = useTodos({ status: 'EXPECTED' });
   const session = data?.session ?? null;
@@ -124,6 +126,23 @@ export function FocusPage() {
             )
           }
           onStop={handleStop}
+          onExtend={(extensionMinute) =>
+            extendSession.mutate(
+              { sessionId: session.sessionId, extensionMinute },
+              { onError: () => toast('연장하지 못했어요. 다시 시도해 주세요', { icon: 'info' }) },
+            )
+          }
+          onComplete={() =>
+            updateStatus.mutate(
+              { sessionId: session.sessionId, action: 'COMPLETE' },
+              {
+                onSuccess: () => navigate(`/focus/${session.sessionId}/result`),
+                onError: () =>
+                  toast('집중을 마치지 못했어요. 다시 시도해 주세요', { icon: 'info' }),
+              },
+            )
+          }
+          pending={extendSession.isPending || updateStatus.isPending}
         />
         {dialog}
       </div>

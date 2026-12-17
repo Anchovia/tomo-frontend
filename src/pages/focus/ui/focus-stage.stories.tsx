@@ -29,6 +29,8 @@ const meta = {
     onPause: fn(),
     onResume: fn(),
     onStop: fn(),
+    onExtend: fn(),
+    onComplete: fn(),
   },
 } satisfies Meta<typeof FocusStage>;
 
@@ -89,8 +91,25 @@ export const AwaitingExtension: Story = {
     },
     remainingSeconds: 0,
   },
+  play: async ({ canvas, args }) => {
+    await expect(canvas.getByText('4회차를 모두 마쳤어요')).toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: '10분' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await userEvent.click(canvas.getByRole('button', { name: '25분' }));
+    await userEvent.click(canvas.getByRole('button', { name: '25분 더 집중' }));
+    await expect(args.onExtend).toHaveBeenCalledWith(25);
+    await userEvent.click(canvas.getByRole('button', { name: '마치고 결과 보기' }));
+    await expect(args.onComplete).toHaveBeenCalledTimes(1);
+  },
+};
+
+export const AwaitingExtensionPending: Story = {
+  args: { ...AwaitingExtension.args, pending: true },
   play: async ({ canvas }) => {
-    await expect(canvas.queryByRole('button')).not.toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: '마치고 결과 보기' })).toBeDisabled();
+    await expect(canvas.getByRole('button', { name: '10분 더 집중' })).toBeDisabled();
   },
 };
 

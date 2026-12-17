@@ -1,4 +1,11 @@
-import { type ActiveFocusSession, Dial, type DialProps } from '@/features/focus-session';
+import { useState } from 'react';
+
+import {
+  type ActiveFocusSession,
+  Dial,
+  type DialProps,
+  PresetChip,
+} from '@/features/focus-session';
 import { cn } from '@/shared/lib';
 import { Button, ConfirmDialog } from '@/shared/ui';
 
@@ -6,8 +13,10 @@ const DIAL_STATE: Record<ActiveFocusSession['status'], DialProps['state']> = {
   FOCUSING: 'focus',
   RESTING: 'break',
   PAUSED: 'paused',
-  AWAITING_EXTENSION: 'focus',
+  AWAITING_EXTENSION: 'done',
 };
+
+const EXTENSION_PRESETS = [5, 10, 25];
 
 export type FocusStageProps = {
   session: ActiveFocusSession;
@@ -16,6 +25,9 @@ export type FocusStageProps = {
   onPause: () => void;
   onResume: () => void;
   onStop: () => Promise<unknown>;
+  onExtend: (minutes: number) => void;
+  onComplete: () => void;
+  pending?: boolean;
 };
 
 export function FocusStage({
@@ -25,10 +37,15 @@ export function FocusStage({
   onPause,
   onResume,
   onStop,
+  onExtend,
+  onComplete,
+  pending,
 }: FocusStageProps) {
+  const [extensionMinutes, setExtensionMinutes] = useState(10);
   const { status, currentCycle, totalCycles, breakMinutes } = session;
   const resting = status === 'RESTING';
   const paused = status === 'PAUSED';
+  const awaiting = status === 'AWAITING_EXTENSION';
   const minutes = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
   const seconds = String(remainingSeconds % 60).padStart(2, '0');
 
@@ -52,20 +69,24 @@ export function FocusStage({
       <div className="size-[400px]">
         <div className="origin-top-left scale-125">
           <Dial
-            state={disconnected ? 'paused' : DIAL_STATE[status]}
+            state={disconnected && !awaiting ? 'paused' : DIAL_STATE[status]}
             minutes={remainingSeconds / 60}
           />
         </div>
       </div>
-      <p
-        className={cn(
-          'text-timer-xl',
-          paused || disconnected ? 'text-text-muted' : 'text-text-primary',
-        )}
-      >
-        {`${minutes}:${seconds}`}
-      </p>
-      {statusText && (
+      {awaiting ? (
+        <p className="text-heading-1 text-text-primary">{totalCycles}회차를 모두 마쳤어요</p>
+      ) : (
+        <p
+          className={cn(
+            'text-timer-xl',
+            paused || disconnected ? 'text-text-muted' : 'text-text-primary',
+          )}
+        >
+          {`${minutes}:${seconds}`}
+        </p>
+      )}
+      {statusText && !awaiting && (
         <p
           className={cn(
             'text-label',
@@ -74,6 +95,42 @@ export function FocusStage({
         >
           {statusText}
         </p>
+      )}
+      {awaiting && (
+        <>
+          <p className="text-label text-text-muted">
+            조금 더 집중할까요? 연장한 시간도 오늘 기록에 더해져요.
+          </p>
+          <div className="flex gap-12">
+            {EXTENSION_PRESETS.map((preset) => (
+              <PresetChip
+                key={preset}
+                selected={extensionMinutes === preset}
+                onClick={() => setExtensionMinutes(preset)}
+              >
+                {preset}분
+              </PresetChip>
+            ))}
+          </div>
+          <div className="flex gap-16">
+            <Button
+              variant="soft"
+              size="lg"
+              disabled={disconnected || pending}
+              onClick={onComplete}
+            >
+              마치고 결과 보기
+            </Button>
+            <Button
+              variant="primary"
+              size="lg"
+              disabled={disconnected || pending}
+              onClick={() => onExtend(extensionMinutes)}
+            >
+              {extensionMinutes}분 더 집중
+            </Button>
+          </div>
+        </>
       )}
       {status !== 'AWAITING_EXTENSION' && (
         <div className="flex gap-16">

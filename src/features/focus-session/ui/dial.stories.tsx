@@ -55,3 +55,5 @@ export const Focus: Story = {
 export const Break: Story = { args: { state: 'break', minutes: 5 } };
 
 export const Paused: Story = { args: { state: 'paused', minutes: 18.7 } };
+
+export const Done: Story = { args: { state: 'done', minutes: 0 } };

@@ -1,4 +1,6 @@
 export { useSocialLoginCallback } from './api/social-login';
-export type { OAuthCallbackFailure, OAuthProvider } from './model/oauth-request';
-export { startSocialLogin } from './model/oauth-request';
+export { useWithdrawalCallback } from './api/withdrawal';
+export type { OAuthCallbackFailure, OAuthProvider, OAuthPurpose } from './model/oauth-request';
+export { peekOAuthPurpose, startSocialLogin, startWithdrawalReauth } from './model/oauth-request';
 export type { SocialLoginFailure, SocialLoginOutcome } from './model/social-login';
+export type { WithdrawalFailure } from './model/withdrawal';

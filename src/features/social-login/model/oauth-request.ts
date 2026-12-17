@@ -4,12 +4,15 @@ import { createCodeChallenge, createCodeVerifier, createOAuthState } from './pkc
 
 export type OAuthProvider = 'google' | 'kakao';
 
+// 탈퇴 본인 확인도 같은 콜백 주소로 돌아온다. 콜백이 로그인 API와 탈퇴 API 중 어디로 보낼지 정하는 값이다.
+export type OAuthPurpose = 'login' | 'withdrawal';
+
 const PENDING_REQUEST_KEY = 'tomo.oauthRequest';
 // 제공자 화면에서 오래 머문 뒤 돌아온 콜백은 받지 않는다. 인가 코드 자체도 몇 분이면 만료된다.
 const PENDING_REQUEST_TTL_MS = 10 * 60 * 1000;
 
 // Google만 PKCE를 쓴다. 백엔드가 Kakao 토큰 교환에는 verifier를 보내지 않기 때문이다.
-type PendingOAuthRequest = { state: string; expiresAt: number } & (
+type PendingOAuthRequest = { state: string; expiresAt: number; purpose: OAuthPurpose } & (
   { provider: 'google'; codeVerifier: string } | { provider: 'kakao'; codeVerifier: null }
 );
 
@@ -54,21 +57,28 @@ async function buildAuthorizeUrl(request: PendingOAuthRequest) {
     state: request.state,
   });
 
-  if (request.provider === 'kakao') return `https://kauth.kakao.com/oauth/authorize?${params}`;
+  if (request.provider === 'kakao') {
+    // 탈퇴 전 본인 확인이라 이미 로그인돼 있어도 다시 로그인하게 한다.
+    if (request.purpose === 'withdrawal') params.set('prompt', 'login');
+    return `https://kauth.kakao.com/oauth/authorize?${params}`;
+  }
 
   // 백엔드는 sub만 쓰므로 openid만 요청한다.
   params.set('scope', 'openid');
   params.set('code_challenge', await createCodeChallenge(request.codeVerifier));
   params.set('code_challenge_method', 'S256');
+  // 탈퇴할 계정을 사용자가 직접 고르게 한다. 다른 계정을 고르면 서버가 403으로 거절한다.
+  if (request.purpose === 'withdrawal') params.set('prompt', 'select_account');
   return `https://accounts.google.com/o/oauth2/v2/auth?${params}`;
 }
 
-/**
- * 소셜 로그인 화면으로 이동한다.
- * state·codeVerifier는 이 탭의 sessionStorage에 두고 콜백에서 한 번만 꺼내 쓴다.
- */
-export async function startSocialLogin(provider: OAuthProvider) {
-  const common = { state: createOAuthState(), expiresAt: Date.now() + PENDING_REQUEST_TTL_MS };
+// state·codeVerifier는 이 탭의 sessionStorage에 두고 콜백에서 한 번만 꺼내 쓴다.
+async function startOAuth(provider: OAuthProvider, purpose: OAuthPurpose) {
+  const common = {
+    state: createOAuthState(),
+    expiresAt: Date.now() + PENDING_REQUEST_TTL_MS,
+    purpose,
+  };
   const request: PendingOAuthRequest =
     provider === 'google'
       ? { ...common, provider, codeVerifier: createCodeVerifier() }
@@ -76,6 +86,19 @@ export async function startSocialLogin(provider: OAuthProvider) {
   const url = await buildAuthorizeUrl(request);
   sessionStorage.setItem(PENDING_REQUEST_KEY, JSON.stringify(request));
   window.location.assign(url);
+}
+
+/** 소셜 로그인 화면으로 이동한다. */
+export function startSocialLogin(provider: OAuthProvider) {
+  return startOAuth(provider, 'login');
+}
+
+/**
+ * 탈퇴 전 본인 확인을 위해 소셜 로그인 화면으로 이동한다.
+ * provider는 지금 로그인한 계정의 제공자여야 한다. 돌아오면 콜백 화면이 탈퇴를 요청한다.
+ */
+export function startWithdrawalReauth(provider: OAuthProvider) {
+  return startOAuth(provider, 'withdrawal');
 }
 
 // 저장된 로그인 요청을 읽는다. 형식이 깨졌거나 시간이 지난 값은 쓸 수 없으니 지운다.
@@ -96,6 +119,7 @@ function parsePendingRequest(raw: string): PendingOAuthRequest | null {
     if (
       typeof value.state === 'string' &&
       typeof value.expiresAt === 'number' &&
+      (value.purpose === 'login' || value.purpose === 'withdrawal') &&
       ((value.provider === 'google' && typeof value.codeVerifier === 'string') ||
         (value.provider === 'kakao' && value.codeVerifier === null))
     ) {
@@ -109,15 +133,43 @@ function parsePendingRequest(raw: string): PendingOAuthRequest | null {
 }
 
 /**
+ * 콜백이 어떤 목적으로 시작한 요청인지 본다. 저장된 요청을 지우지 않는다.
+ * 이 탭에서 시작한 요청과 state가 맞지 않으면 null.
+ * 시간이 지난 요청도 목적은 알려 준다. 탈퇴로 시작했는데 늦게 돌아온 경우,
+ * 로그인 콜백으로 넘어가 아무 안내 없이 홈으로 가지 않고 탈퇴 실패로 안내하기 위해서다.
+ */
+export function peekOAuthPurpose(
+  provider: OAuthProvider,
+  searchParams: URLSearchParams,
+): OAuthPurpose | null {
+  const raw = sessionStorage.getItem(PENDING_REQUEST_KEY);
+  const pending = raw ? parsePendingRequest(raw) : null;
+  const state = searchParams.get('state');
+  if (!pending || pending.provider !== provider || !state || state !== pending.state) return null;
+  return pending.purpose;
+}
+
+/**
  * 콜백 주소의 쿼리를 검사해 서버로 보낼 값을 돌려준다.
  * 취소·state 불일치·제공자 오류면 `OAuthCallbackError`를 던진다.
+ * 다른 목적으로 시작한 요청(로그인으로 시작했는데 탈퇴로 처리하는 등)도 state 불일치로 본다.
  */
-export function readOAuthCallback(provider: OAuthProvider, searchParams: URLSearchParams) {
+export function readOAuthCallback(
+  provider: OAuthProvider,
+  purpose: OAuthPurpose,
+  searchParams: URLSearchParams,
+) {
   const pending = readPendingRequest();
   const state = searchParams.get('state');
   // state가 다른 콜백은 이 탭의 로그인과 상관없으므로, 저장된 요청을 지우지 않는다.
   // 위조된 콜백 하나 때문에 진행 중인 로그인이 깨지지 않게 하기 위해서다.
-  if (!pending || pending.provider !== provider || !state || state !== pending.state) {
+  if (
+    !pending ||
+    pending.provider !== provider ||
+    pending.purpose !== purpose ||
+    !state ||
+    state !== pending.state
+  ) {
     throw new OAuthCallbackError('STATE_MISMATCH');
   }
   // 맞는 콜백이면 결과와 상관없이 바로 지운다. 같은 state·코드로 두 번 교환하지 않게 하기 위해서다.

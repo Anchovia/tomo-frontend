@@ -18,7 +18,7 @@ import type {
 } from '../model/social-login';
 
 async function postSocialLogin(provider: OAuthProvider, callbackParams: URLSearchParams) {
-  const { authorizationCode, codeVerifier } = readOAuthCallback(provider, callbackParams);
+  const { authorizationCode, codeVerifier } = readOAuthCallback(provider, 'login', callbackParams);
   const body = provider === 'google' ? { authorizationCode, codeVerifier } : { authorizationCode };
   const response = await apiClient.post<SocialLoginResponse>(`/auth/${provider}`, body);
   return response.data;
@@ -65,7 +65,7 @@ type CallbackResult = {
 
 /**
  * OAuth 콜백 화면에서 쓴다. 화면이 열리면 한 번만 로그인 요청을 보낸다.
- * - `outcome`: `LOGGED_IN`이면 가드가 홈으로 보내고, `SIGNUP_REQUIRED`면 화면이 가입으로 보낸다.
+ * - `outcome`: `LOGGED_IN`이면 화면이 홈으로 보내고, `SIGNUP_REQUIRED`면 화면이 가입으로 보낸다.
  * - `failure`: 실패 이유. 인가 코드는 한 번만 쓸 수 있어 자동으로 다시 보내지 않는다.
  */
 export function useSocialLoginCallback(provider: OAuthProvider) {

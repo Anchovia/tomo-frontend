@@ -34,8 +34,12 @@ export const router = createBrowserRouter([
           {
             element: <GuestOnly />,
             handle: authFlow,
+            children: [{ path: 'login', element: <LoginPage /> }],
+          },
+          // 로그인뿐 아니라 로그인 상태에서 하는 탈퇴 본인 확인도 돌아오므로, 가드는 화면이 직접 판단한다.
+          {
+            handle: authFlow,
             children: [
-              { path: 'login', element: <LoginPage /> },
               { path: 'auth/kakao/callback', element: <OAuthCallbackPage provider="kakao" /> },
               { path: 'auth/google/callback', element: <OAuthCallbackPage provider="google" /> },
             ],

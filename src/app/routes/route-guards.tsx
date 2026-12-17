@@ -22,7 +22,7 @@ export function RequireAuth() {
   return <Outlet />;
 }
 
-/** 로그인 전에만 쓰는 화면(로그인, OAuth 콜백). 이미 로그인했으면 홈으로 보낸다. */
+/** 로그인 전에만 쓰는 화면. 이미 로그인했으면 홈으로 보낸다. */
 export function GuestOnly() {
   const status = useAuthSession((state) => state.status);
   if (status === 'restoring') return <RouteLoading />;

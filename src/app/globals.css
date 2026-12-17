@@ -387,4 +387,12 @@
   html {
     @apply font-sans;
   }
+  /* 누르는 요소의 글자는 더블클릭해도 선택되지 않게 한다. 본문 글자는 그대로 복사할 수 있다. */
+  button,
+  summary,
+  [role='button'],
+  [role='menuitem'],
+  [role='tab'] {
+    @apply select-none;
+  }
 }

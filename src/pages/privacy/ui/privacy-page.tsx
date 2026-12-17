@@ -1,7 +1,5 @@
+import { PolicyDocumentPage, PRIVACY_POLICY_DOCUMENT } from '@/entities/policy';
+
 export function PrivacyPage() {
-  return (
-    <div className="mx-auto w-full max-w-content py-48">
-      <h1 className="text-heading-2 text-text-primary">개인정보 처리방침</h1>
-    </div>
-  );
+  return <PolicyDocumentPage document={PRIVACY_POLICY_DOCUMENT} />;
 }

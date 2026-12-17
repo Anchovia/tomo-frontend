@@ -27,7 +27,7 @@ function isMenuActive(pathname: string, paths: string[]) {
 export function MemberHeader() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { data: profile, isError } = useMyProfile();
+  const { data: profile, isPending, isError } = useMyProfile();
   const { notifications, markRead, markAllRead } = useNotificationStore();
 
   useEffect(() => {
@@ -48,8 +48,8 @@ export function MemberHeader() {
     <Header
       homeHref="/"
       menus={menus}
-      // 프로필을 받아 오기 전에는 이름 자리를 비워 둔다.
       nickname={profile?.nickname ?? ''}
+      profileLoading={isPending}
       account={account}
       avatarSrc={profile?.profileImageUrl}
       hasUnread={notifications.some((item) => !item.read)}

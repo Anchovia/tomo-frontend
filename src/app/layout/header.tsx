@@ -16,6 +16,8 @@ export type HeaderProps = Omit<ProfileMenuProps, 'trigger'> & {
   homeHref: string;
   menus: HeaderMenu[];
   avatarSrc?: string | null;
+  // 내 프로필을 받아 오는 중이면 이름 자리에 스켈레톤을 보여 헤더가 흔들리지 않게 한다.
+  profileLoading?: boolean;
   hasUnread: boolean;
   notifications: ReactNode;
   onReadAll: () => void;
@@ -26,6 +28,7 @@ export function Header({
   homeHref,
   menus,
   avatarSrc,
+  profileLoading = false,
   hasUnread,
   notifications,
   onReadAll,
@@ -33,7 +36,7 @@ export function Header({
   ...profile
 }: HeaderProps) {
   return (
-    <header className="h-64 border-b border-border-subtle bg-bg-page">
+    <header className="h-64 border-b border-border-subtle bg-bg-page select-none">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-8 focus:left-8 focus:z-50 focus:rounded-md focus:bg-bg-card focus:px-16 focus:py-8 focus:text-label-bold"
@@ -70,8 +73,18 @@ export function Header({
                 type="button"
                 className="flex cursor-pointer items-center gap-8 rounded-full py-4 pr-8 pl-4 hover:bg-bg-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"
               >
-                <Avatar size="sm" name={profile.nickname} src={avatarSrc} />
-                <span className="text-label-bold text-text-primary">{profile.nickname}</span>
+                {profileLoading ? (
+                  <>
+                    <span aria-hidden className="size-32 rounded-full bg-bg-well" />
+                    <span aria-hidden className="h-12 w-40 rounded-full bg-bg-well" />
+                    <span className="sr-only">프로필 불러오는 중</span>
+                  </>
+                ) : (
+                  <>
+                    <Avatar size="sm" name={profile.nickname} src={avatarSrc} />
+                    <span className="text-label-bold text-text-primary">{profile.nickname}</span>
+                  </>
+                )}
                 <Icon name="chevron-down" className="size-16 text-text-secondary" />
               </button>
             }

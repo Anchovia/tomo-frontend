@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { apiClient, useAuthSession } from '@/shared/api';
+import { apiClient, isApiError, useAuthSession } from '@/shared/api';
 
 import type { MyProfile } from '../model/my-profile';
 
@@ -18,5 +18,7 @@ export function useMyProfile() {
     queryKey: myProfileQueryKey,
     queryFn: getMyProfile,
     enabled: authenticated,
+    // 4xx는 다시 보내도 결과가 같다. 재시도하면 헤더 스켈레톤만 길게 남는다.
+    retry: (failureCount, error) => !(isApiError(error) && error.status < 500) && failureCount < 3,
   });
 }

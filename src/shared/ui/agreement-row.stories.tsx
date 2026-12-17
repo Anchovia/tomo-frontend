@@ -49,7 +49,7 @@ const LABELS = [
 
 function Agreements({ onView }: { onView?: () => void }) {
   const [items, setItems] = useState([false, false, false]);
-  const [viewing, setViewing] = useState(false);
+  const [viewing, setViewing] = useState<number | null>(null);
   const all = items.every(Boolean);
 
   return (
@@ -70,7 +70,7 @@ function Agreements({ onView }: { onView?: () => void }) {
           }
           onView={() => {
             onView?.();
-            setViewing(true);
+            setViewing(index);
           }}
         />
       ))}
@@ -78,8 +78,9 @@ function Agreements({ onView }: { onView?: () => void }) {
         가입하기
       </Button>
       <PolicyViewer
-        open={viewing}
-        onOpenChange={setViewing}
+        open={viewing !== null}
+        onOpenChange={(open) => !open && setViewing(null)}
+        onAgree={() => setItems(items.map((value, i) => (i === viewing ? true : value)))}
         title="만 14세 이상 이용 안내"
         meta="서비스 정책 1.0.2 · 12절"
         content={<p>TOMO는 만 14세 이상만 가입할 수 있어요.</p>}
@@ -99,12 +100,17 @@ export const Required: Story = {
     await expect(
       await screen.findByRole('dialog', { name: '만 14세 이상 이용 안내' }),
     ).toBeVisible();
-    await userEvent.click(screen.getByRole('button', { name: '확인' }));
+    await userEvent.click(screen.getByRole('button', { name: '닫기' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     await expect(
       canvas.getByRole('checkbox', { name: '(필수) 만 14세 이상이에요' }),
     ).not.toBeChecked();
     await expect(join).toBeDisabled();
+
+    await userEvent.click(canvas.getByRole('button', { name: '(필수) 만 14세 이상이에요 보기' }));
+    await userEvent.click(await screen.findByRole('button', { name: '동의하고 닫기' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await expect(canvas.getByRole('checkbox', { name: '(필수) 만 14세 이상이에요' })).toBeChecked();
 
     await userEvent.click(canvas.getByRole('checkbox', { name: '모두 동의해요' }));
     await expect(join).toBeEnabled();

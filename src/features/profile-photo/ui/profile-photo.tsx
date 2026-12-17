@@ -1,6 +1,7 @@
 import { type ChangeEvent, useRef, useState } from 'react';
 
-import { Avatar, Button } from '@/shared/ui';
+import defaultProfileUrl from '@/shared/assets/default-profile.svg';
+import { Avatar, Button, IconButton } from '@/shared/ui';
 
 import { IMAGE_ERROR_MESSAGE, type ImageErrorCode, validateImage } from '../model/validate-image';
 
@@ -40,18 +41,27 @@ export function ProfilePhoto({
 
   return (
     <div className="flex items-center gap-24">
-      <Avatar size="lg" name={nickname} src={src} />
+      {/* 사진이 없으면 가입 후 서버가 쓰는 기본 토마토 이미지를 미리 보여 준다. */}
+      <div className="relative flex shrink-0">
+        <Avatar size="lg" name={nickname} src={src ?? defaultProfileUrl} />
+        <IconButton
+          variant="secondary"
+          icon={src ? 'close' : 'plus'}
+          aria-label={src ? '사진 삭제' : '사진 추가'}
+          disabled={uploading}
+          onClick={src ? onRemove : () => inputRef.current?.click()}
+          className="absolute -right-4 bottom-0 size-32 shadow-card"
+        />
+      </div>
       <div className="flex flex-col gap-8">
-        <div className="flex gap-8">
-          <Button icon="camera" disabled={uploading} onClick={() => inputRef.current?.click()}>
-            사진 선택
-          </Button>
-          {src && (
-            <Button variant="ghost" disabled={uploading} onClick={onRemove}>
-              사진 삭제
-            </Button>
-          )}
-        </div>
+        <Button
+          icon="camera"
+          disabled={uploading}
+          onClick={() => inputRef.current?.click()}
+          className="self-start"
+        >
+          사진 선택
+        </Button>
         <input
           ref={inputRef}
           type="file"

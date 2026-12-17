@@ -49,6 +49,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
+export const ProfileLoading: Story = { args: { profileLoading: true } };
+
 export const KeyboardMenus: Story = {
   play: async ({ canvas, args }) => {
     await userEvent.tab();

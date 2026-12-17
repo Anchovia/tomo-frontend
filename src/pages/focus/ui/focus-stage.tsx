@@ -148,7 +148,7 @@ export function FocusStage({
               variant="primary"
               size="lg"
               icon="play"
-              disabled={disconnected}
+              disabled={disconnected || pending}
               onClick={onResume}
             >
               재개
@@ -158,7 +158,7 @@ export function FocusStage({
               variant="soft"
               size="lg"
               icon="pause"
-              disabled={disconnected || resting}
+              disabled={disconnected || resting || pending}
               onClick={onPause}
             >
               일시정지

@@ -79,6 +79,20 @@ export const Paused: Story = {
   },
 };
 
+export const Pending: Story = {
+  args: { pending: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: '일시정지' })).toBeDisabled();
+  },
+};
+
+export const PausedPending: Story = {
+  args: { ...Paused.args, pending: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: '재개' })).toBeDisabled();
+  },
+};
+
 export const Resting: Story = {
   args: { session: { ...session, status: 'RESTING' }, remainingSeconds: 4 * 60 + 12 },
   play: async ({ canvas }) => {

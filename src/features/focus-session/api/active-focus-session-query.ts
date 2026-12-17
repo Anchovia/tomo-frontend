@@ -70,8 +70,12 @@ export function useFocusSessionConnection() {
   const { data, isError, fetchStatus, dataUpdatedAt } = useActiveFocusSession();
   const lost = useLostFocusSession((state) => state.lost);
   const session = data?.session ?? null;
-  const disconnected = session !== null && (isError || fetchStatus === 'paused');
   const reconnected = lost !== null && dataUpdatedAt > lost.seenAt;
+  const disconnected =
+    session !== null &&
+    (isError ||
+      fetchStatus === 'paused' ||
+      (lost?.session.sessionId === session.sessionId && !reconnected));
 
   useEffect(() => {
     if (session && disconnected && lost?.session.sessionId !== session.sessionId) {

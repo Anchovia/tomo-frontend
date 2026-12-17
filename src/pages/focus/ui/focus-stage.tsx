@@ -166,7 +166,7 @@ export function FocusStage({
           )}
           <ConfirmDialog
             trigger={
-              <Button variant="soft" size="lg" icon="stop" disabled={disconnected}>
+              <Button variant="soft" size="lg" icon="stop" disabled={disconnected || pending}>
                 집중 종료
               </Button>
             }

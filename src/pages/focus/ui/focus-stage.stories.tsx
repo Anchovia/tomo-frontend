@@ -83,6 +83,7 @@ export const Pending: Story = {
   args: { pending: true },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: '일시정지' })).toBeDisabled();
+    await expect(canvas.getByRole('button', { name: '집중 종료' })).toBeDisabled();
   },
 };
 

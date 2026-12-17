@@ -17,6 +17,9 @@ const session: ActiveFocusSession = {
   phaseRemainingSeconds: 18 * 60 + 42,
   phaseEndsAt: '2026-12-16T10:18:42Z',
   startedAt: '2026-12-16T09:54:00Z',
+  todoId: 1,
+  todoTitle: '디자인 컨셉 정리',
+  categoryName: '디자인',
 };
 
 const meta = {
@@ -44,6 +47,20 @@ export const Focusing: Story = {
     await expect(canvas.getByText('다음: 5분 휴식')).toBeInTheDocument();
     await userEvent.click(canvas.getByRole('button', { name: '일시정지' }));
     await expect(args.onPause).toHaveBeenCalledTimes(1);
+  },
+};
+
+export const WithoutTodo: Story = {
+  args: { session: { ...session, todoId: null, todoTitle: null, categoryName: null } },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByText('디자인 컨셉 정리')).not.toBeInTheDocument();
+  },
+};
+
+export const WithoutCategory: Story = {
+  args: { session: { ...session, categoryName: null } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('없음')).toBeInTheDocument();
   },
 };
 

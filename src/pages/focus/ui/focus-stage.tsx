@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { getTodoCategoryLabel } from '@/entities/todo';
 import {
   type ActiveFocusSession,
   Dial,
@@ -7,7 +8,7 @@ import {
   PresetChip,
 } from '@/features/focus-session';
 import { cn } from '@/shared/lib';
-import { Button, ConfirmDialog } from '@/shared/ui';
+import { Badge, Button, ConfirmDialog } from '@/shared/ui';
 
 const DIAL_STATE: Record<ActiveFocusSession['status'], DialProps['state']> = {
   FOCUSING: 'focus',
@@ -42,7 +43,7 @@ export function FocusStage({
   pending,
 }: FocusStageProps) {
   const [extensionMinutes, setExtensionMinutes] = useState(10);
-  const { status, currentCycle, totalCycles, breakMinutes } = session;
+  const { status, currentCycle, totalCycles, breakMinutes, todoTitle, categoryName } = session;
   const resting = status === 'RESTING';
   const paused = status === 'PAUSED';
   const awaiting = status === 'AWAITING_EXTENSION';
@@ -61,11 +62,19 @@ export function FocusStage({
 
   return (
     <div className="flex w-[720px] flex-col items-center gap-24 rounded-3xl bg-bg-soft px-80 py-48">
-      <p className={cn('text-label-bold', resting ? 'text-text-success' : 'text-text-secondary')}>
-        {resting
-          ? `휴식 · 다음은 ${currentCycle + 1} / ${totalCycles}회차`
-          : `${currentCycle} / ${totalCycles}회차`}
-      </p>
+      <div className="flex flex-col items-center gap-8">
+        <p className={cn('text-label-bold', resting ? 'text-text-success' : 'text-text-secondary')}>
+          {resting
+            ? `휴식 · 다음은 ${currentCycle + 1} / ${totalCycles}회차`
+            : `${currentCycle} / ${totalCycles}회차`}
+        </p>
+        {todoTitle && (
+          <div className="flex items-center gap-8">
+            <p className="text-heading-2 text-text-primary">{todoTitle}</p>
+            <Badge>{getTodoCategoryLabel(categoryName ?? '')}</Badge>
+          </div>
+        )}
+      </div>
       <div className="size-[400px]">
         <div className="origin-top-left scale-125">
           <Dial

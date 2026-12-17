@@ -31,6 +31,7 @@ export function FocusFloatingTimer() {
         remainingSeconds={remainingSeconds}
         currentCycle={session.currentCycle}
         totalCycles={session.totalCycles}
+        todoTitle={session.todoTitle ?? undefined}
         onClick={() => navigate('/focus')}
       />
     </div>

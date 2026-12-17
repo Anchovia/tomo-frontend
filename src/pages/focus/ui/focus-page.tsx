@@ -118,7 +118,7 @@ export function FocusPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-content flex-col gap-24 pt-64 pb-48">
-      {isError && !data && (
+      {isError && !session && (
         <Banner
           tone="danger"
           action={

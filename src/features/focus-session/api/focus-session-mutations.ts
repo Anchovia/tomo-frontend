@@ -74,7 +74,7 @@ export function useUpdateFocusSessionStatus() {
     mutationFn: updateFocusSessionStatus,
     onSuccess: (res) =>
       queryClient.setQueryData<ActiveFocusSessionResponse>(activeFocusSessionQueryKey, (prev) => {
-        if (!prev?.session) return prev;
+        if (!prev?.session || prev.session.sessionId !== res.sessionId) return prev;
         if (res.status === 'STOPPED' || res.status === 'COMPLETED') return { session: null };
         return {
           serverTime: res.serverTime,

@@ -15,5 +15,5 @@ export {
 } from './calendar-date';
 export { startOfDay } from './calendar-date';
 export type { PeriodUnit } from './calendar-period';
-export { formatPeriodLabel, isSamePeriod, shiftPeriod } from './calendar-period';
+export { formatPeriodLabel, getPeriodRange, isSamePeriod, shiftPeriod } from './calendar-period';
 export { cn } from './cn';

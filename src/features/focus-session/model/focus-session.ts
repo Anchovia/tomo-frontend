@@ -16,6 +16,9 @@ export type ActiveFocusSession = {
   phaseRemainingSeconds: number;
   phaseEndsAt: string | null;
   startedAt: string;
+  todoId: number | null;
+  todoTitle: string | null;
+  categoryName: string | null;
 };
 
 /** GET /focus-sessions/active 응답. 활성 세션이 없으면 session이 null이고 serverTime도 오지 않는다. */

@@ -36,7 +36,7 @@ export function FloatingTimer({
       </span>
       <span className="flex flex-col whitespace-nowrap">
         <span className="text-heading-3 text-text-primary">{`${minutes}:${seconds}`}</span>
-        <span className="text-caption text-text-secondary">
+        <span className="max-w-[440px] truncate text-caption text-text-secondary">
           {todoTitle ? `${cycle} · ${todoTitle}` : cycle}
         </span>
       </span>

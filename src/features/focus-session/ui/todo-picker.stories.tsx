@@ -79,6 +79,21 @@ export const NoTodos: Story = {
   },
 };
 
+export const Loading: Story = {
+  args: { today: [], upcoming: [], loading: true },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '무엇에 몰입할까요?' }));
+
+    const menu = await screen.findByRole('menu');
+    await expect(within(menu).getByRole('status')).toHaveTextContent('불러오는 중');
+    const items = within(menu).getAllByRole('menuitem');
+    await expect(items.map((item) => item.textContent?.trim())).toEqual([
+      '새 To-do 추가',
+      '할 일 없이 시작',
+    ]);
+  },
+};
+
 export const KeyboardSelect: Story = {
   play: async ({ canvas, args }) => {
     const trigger = canvas.getByRole('button', { name: '무엇에 몰입할까요?' });

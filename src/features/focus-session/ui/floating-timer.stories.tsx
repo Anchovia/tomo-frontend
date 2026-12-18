@@ -38,3 +38,14 @@ export const Break: Story = { args: { state: 'break', remainingSeconds: 4 * 60 +
 export const Paused: Story = { args: { state: 'paused' } };
 
 export const WithoutTodo: Story = { args: { todoTitle: undefined } };
+
+export const LongTitle: Story = {
+  args: {
+    todoTitle:
+      '아주 긴 할 일 제목이 들어가면 말줄임 처리가 되어야 해요 정말 길게 길게 길게 길게 길게',
+  },
+  play: async ({ canvas }) => {
+    const caption = canvas.getByText(/1 \/ 4회차 · 아주 긴/);
+    await expect(caption.getBoundingClientRect().width).toBeLessThanOrEqual(440);
+  },
+};

@@ -1,13 +1,14 @@
 import { type KeyboardEvent, type PointerEvent, useRef } from 'react';
 
 import { cn } from '@/shared/lib';
+import { Icon } from '@/shared/ui';
 
 const CENTER = 160;
 const WELL_RADIUS = 118;
 const TICK_RADIUS = 135;
 
 export type DialProps = {
-  state: 'setting' | 'focus' | 'break' | 'paused';
+  state: 'setting' | 'focus' | 'break' | 'paused' | 'done';
   // setting은 설정한 분, 나머지는 남은 시간을 분으로 받는다(소수 가능).
   minutes: number;
   onMinutesChange?: (minutes: number) => void;
@@ -52,6 +53,24 @@ export function Dial({ state, minutes, onMinutesChange }: DialProps) {
     const next = Math.min(60, Math.max(1, minutes + step));
     if (next !== minutes) onMinutesChange?.(next);
   };
+
+  if (state === 'done') {
+    return (
+      <div aria-hidden className="relative size-[320px]">
+        <div className="absolute inset-[10px] rounded-full bg-bg-soft shadow-raised-lg" />
+        <svg viewBox="0 0 320 320" className="absolute inset-0">
+          <circle
+            cx={CENTER}
+            cy={CENTER}
+            r={127.5}
+            strokeWidth={13}
+            className="fill-none stroke-status-done"
+          />
+        </svg>
+        <Icon name="check" className="absolute inset-[100px] size-[120px] text-status-done" />
+      </div>
+    );
+  }
 
   return (
     <div

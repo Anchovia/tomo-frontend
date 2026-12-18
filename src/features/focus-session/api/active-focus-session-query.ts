@@ -1,9 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
-import { apiClient, useAuthSession } from '@/shared/api';
+import { apiClient, isApiError, useAuthSession } from '@/shared/api';
 
 import type { ActiveFocusSessionResponse } from '../model/focus-session';
+import {
+  clearLostFocusSession,
+  setLostFocusSession,
+  useLostFocusSession,
+} from '../model/lost-focus-session';
 
 export const activeFocusSessionQueryKey = ['focus-sessions', 'active'] as const;
 
@@ -26,6 +31,7 @@ export function useActiveFocusSession() {
     queryKey: activeFocusSessionQueryKey,
     queryFn: getActiveFocusSession,
     enabled: authenticated,
+    retry: (count, error) => !(isApiError(error) && error.status < 500) && count < 3,
     refetchInterval: ({ state }) => {
       const phaseEndsAt = state.data?.session?.phaseEndsAt;
       const serverTime = state.data?.serverTime;
@@ -59,6 +65,35 @@ export function useRemainingSeconds() {
   const phaseMs = Date.parse(phaseEndsAt) - Date.parse(serverTime);
   const elapsedMs = Math.max(0, now - dataUpdatedAt);
   return Math.max(0, Math.round((phaseMs - elapsedMs) / 1000));
+}
+
+export function useFocusSessionConnection() {
+  const { data, isError, fetchStatus, dataUpdatedAt } = useActiveFocusSession();
+  const lost = useLostFocusSession((state) => state.lost);
+  const session = data?.session ?? null;
+  const reconnected = lost !== null && dataUpdatedAt > lost.seenAt;
+  const disconnected =
+    session !== null &&
+    (isError ||
+      fetchStatus === 'paused' ||
+      (lost?.session.sessionId === session.sessionId && !reconnected));
+
+  useEffect(() => {
+    if (session && disconnected && lost?.session.sessionId !== session.sessionId) {
+      setLostFocusSession({ session, seenAt: dataUpdatedAt });
+    }
+  }, [session, disconnected, lost, dataUpdatedAt]);
+
+  useEffect(() => {
+    if (reconnected && session) clearLostFocusSession();
+  }, [reconnected, session]);
+
+  return {
+    session,
+    disconnected,
+    lastSeenAt: dataUpdatedAt,
+    expired: reconnected && !session ? lost : null,
+  };
 }
 
 function useNow(enabled: boolean) {

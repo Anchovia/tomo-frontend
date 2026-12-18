@@ -24,9 +24,17 @@ export type SetupCardProps = {
   // 랜딩의 로그인 이동, 이미 진행 중인 세션(409) 안내는 호출부에서 처리한다.
   onStart: (setting: FocusSetting) => void;
   pending?: boolean;
+  todosLoading?: boolean;
 };
 
-export function SetupCard({ today, upcoming, onAddTodo, onStart, pending }: SetupCardProps) {
+export function SetupCard({
+  today,
+  upcoming,
+  onAddTodo,
+  onStart,
+  pending,
+  todosLoading,
+}: SetupCardProps) {
   const [todoId, setTodoId] = useState<number | null>(null);
   // 목록에서 사라진 To-do는 선택에서도 빠지도록 id로 찾는다.
   const todo = [...today, ...upcoming].find((item) => item.todoId === todoId) ?? null;
@@ -44,6 +52,7 @@ export function SetupCard({ today, upcoming, onAddTodo, onStart, pending }: Setu
           upcoming={upcoming}
           onSelect={(next) => setTodoId(next?.todoId ?? null)}
           onAddTodo={onAddTodo}
+          loading={todosLoading}
         />
         <div className="flex items-center gap-16">
           <p className="flex-1 text-display text-text-primary">{focusMinutes}분</p>

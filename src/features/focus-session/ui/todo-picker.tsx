@@ -9,7 +9,14 @@ export type TodoPickerProps = TodoMenuProps & {
   selected: Todo | null;
 };
 
-export function TodoPicker({ selected, today, upcoming, onSelect, onAddTodo }: TodoPickerProps) {
+export function TodoPicker({
+  selected,
+  today,
+  upcoming,
+  onSelect,
+  onAddTodo,
+  loading,
+}: TodoPickerProps) {
   const due =
     selected &&
     (today.some((todo) => todo.todoId === selected.todoId)
@@ -39,7 +46,13 @@ export function TodoPicker({ selected, today, upcoming, onSelect, onAddTodo }: T
           {selected ? `To-do 연결됨 · ${due} 마감` : '눌러서 오늘의 To-do를 골라요'}
         </p>
       </div>
-      <TodoMenu today={today} upcoming={upcoming} onSelect={onSelect} onAddTodo={onAddTodo} />
+      <TodoMenu
+        today={today}
+        upcoming={upcoming}
+        onSelect={onSelect}
+        onAddTodo={onAddTodo}
+        loading={loading}
+      />
     </DropdownMenu>
   );
 }

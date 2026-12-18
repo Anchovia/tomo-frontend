@@ -16,21 +16,28 @@ import { Banner, toast } from '@/shared/ui';
 
 import { useAllTodos } from '../api/all-todos-query';
 import { FocusStage } from './focus-stage';
+import { SetupCardSkeleton } from './setup-card-skeleton';
 
 const RECOVERY_MS = 5 * 60_000;
 
 export function FocusPage() {
   const navigate = useNavigate();
-  const { data, isError, refetch } = useActiveFocusSession();
+  const { data, isPending, isError, refetch } = useActiveFocusSession();
   const { session, disconnected, lastSeenAt, expired } = useFocusSessionConnection();
   const remainingSeconds = useRemainingSeconds();
   const startSession = useStartFocusSession();
   const updateStatus = useUpdateFocusSessionStatus();
   const extendSession = useExtendFocusSession();
-  const { data: todayTodos, isError: isTodayTodosError } = useAllTodos({ status: 'TODAY' });
-  const { data: upcomingTodos, isError: isUpcomingTodosError } = useAllTodos({
-    status: 'EXPECTED',
-  });
+  const {
+    data: todayTodos,
+    isPending: isTodayTodosPending,
+    isError: isTodayTodosError,
+  } = useAllTodos({ status: 'TODAY' });
+  const {
+    data: upcomingTodos,
+    isPending: isUpcomingTodosPending,
+    isError: isUpcomingTodosError,
+  } = useAllTodos({ status: 'EXPECTED' });
 
   useEffect(() => {
     if (isTodayTodosError || isUpcomingTodosError) {
@@ -142,6 +149,12 @@ export function FocusPage() {
           집중 정보를 불러오지 못했어요.
         </Banner>
       )}
+      {isPending && (
+        <>
+          <h1 className="text-heading-1 text-text-primary">집중 시작</h1>
+          <SetupCardSkeleton />
+        </>
+      )}
       {data && !updateStatus.isPending && (
         <>
           <h1 className="text-heading-1 text-text-primary">집중 시작</h1>
@@ -151,6 +164,7 @@ export function FocusPage() {
             onAddTodo={() => navigate('/todo')}
             onStart={handleStart}
             pending={startSession.isPending}
+            todosLoading={isTodayTodosPending || isUpcomingTodosPending}
           />
         </>
       )}

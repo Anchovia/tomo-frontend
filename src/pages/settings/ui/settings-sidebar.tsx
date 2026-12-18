@@ -6,7 +6,6 @@ export type SettingsSidebarProps = {
   section: SettingsSection;
   onSectionChange: (section: SettingsSection) => void;
   onLogout: () => void;
-  onWithdraw: () => void;
   className?: string;
 };
 
@@ -24,7 +23,6 @@ export function SettingsSidebar({
   section,
   onSectionChange,
   onLogout,
-  onWithdraw,
   className,
 }: SettingsSidebarProps) {
   return (
@@ -59,7 +57,6 @@ export function SettingsSidebar({
 
       <SideNavGroup>
         <SideNavItem icon="log-out" label="로그아웃" onClick={onLogout} />
-        <SideNavItem icon="trash" label="탈퇴" onClick={onWithdraw} />
       </SideNavGroup>
     </SideNav>
   );

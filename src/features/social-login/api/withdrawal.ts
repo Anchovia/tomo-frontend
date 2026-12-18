@@ -19,7 +19,7 @@ async function withdraw(provider: OAuthProvider, callbackParams: URLSearchParams
     // 이미 탈퇴한 계정이면 남은 토큰도 쓸 수 없으므로 성공과 같이 정리한다.
     if (!isApiError(error) || error.code !== 'ACCOUNT_ALREADY_WITHDRAWN') throw error;
   }
-  // 서버가 모든 로그인 세션을 지웠으므로 이 기기의 토큰·쿼리 캐시도 지운다.
+  // 서버가 모든 로그인 세션을 지웠으므로 이 기기의 토큰을 지운다. 세션 번호가 바뀌어 쿼리 캐시·알림도 함께 비워진다.
   clearSession();
 }
 

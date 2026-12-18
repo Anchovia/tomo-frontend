@@ -13,8 +13,8 @@ export type PolicyDocumentPageProps = {
   document: PolicyDocument;
 };
 
-/** 이용약관·개인정보 처리방침 공개 페이지의 본문 영역(제목·시행일·목차·본문). */
-export function PolicyDocumentPage({ document }: PolicyDocumentPageProps) {
+/** 이용약관·개인정보 처리방침의 제목·시행일·목차·본문. 화면 여백은 감싸는 쪽이 정한다. */
+export function PolicyDocumentBody({ document }: PolicyDocumentPageProps) {
   const effectiveNotice = formatPolicyEffectiveNotice(document);
 
   // 앱 안에서 이동하면 브라우저가 이전 화면의 스크롤 위치를 그대로 둔다.
@@ -24,7 +24,7 @@ export function PolicyDocumentPage({ document }: PolicyDocumentPageProps) {
   }, [document]);
 
   return (
-    <div className="mx-auto flex w-full max-w-content flex-col gap-24 pt-48 pb-[96px]">
+    <div className="flex flex-col gap-24">
       <div className="flex flex-col gap-4">
         <h1 className="text-heading-1 text-text-primary">{document.title}</h1>
         <p className="text-label text-text-secondary">{formatPolicyMeta(document)}</p>
@@ -57,6 +57,15 @@ export function PolicyDocumentPage({ document }: PolicyDocumentPageProps) {
         <PolicyContent document={document} anchored />
         {effectiveNotice && <p className="text-label text-text-muted">{effectiveNotice}</p>}
       </article>
+    </div>
+  );
+}
+
+/** 이용약관·개인정보 처리방침 공개 페이지의 본문 영역. */
+export function PolicyDocumentPage({ document }: PolicyDocumentPageProps) {
+  return (
+    <div className="mx-auto w-full max-w-content pt-48 pb-[96px]">
+      <PolicyDocumentBody document={document} />
     </div>
   );
 }

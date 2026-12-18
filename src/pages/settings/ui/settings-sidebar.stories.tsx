@@ -11,7 +11,6 @@ const meta = {
     section: 'PROFILE',
     onSectionChange: fn(),
     onLogout: fn(),
-    onWithdraw: fn(),
   },
   argTypes: {
     section: {
@@ -60,22 +59,19 @@ export const PrivacySelected: Story = {
   args: { section: 'PRIVACY' },
 };
 
-// 로그아웃·탈퇴는 섹션 이동이 아니라 별도 동작이고, 선택 상태가 되지 않는다.
+// 로그아웃은 섹션 이동이 아니라 별도 동작이고, 선택 상태가 되지 않는다.
+// 회원 탈퇴는 프로필 카드에서만 들어가므로 사이드바에 없다.
 export const AccountActions: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const logout = canvas.getByRole('button', { name: /로그아웃/ });
-    const withdraw = canvas.getByRole('button', { name: /탈퇴/ });
 
     await userEvent.click(logout);
     await expect(args.onLogout).toHaveBeenCalledOnce();
 
-    await userEvent.click(withdraw);
-    await expect(args.onWithdraw).toHaveBeenCalledOnce();
-
     await expect(args.onSectionChange).not.toHaveBeenCalled();
     await expect(logout).not.toHaveAttribute('aria-current');
-    await expect(withdraw).not.toHaveAttribute('aria-current');
+    await expect(canvas.queryByRole('button', { name: /탈퇴/ })).not.toBeInTheDocument();
   },
 };
 
@@ -88,7 +84,6 @@ export const Keyboard: Story = {
       canvas.getByRole('button', { name: /이용약관/ }),
       canvas.getByRole('button', { name: /개인정보 처리방침/ }),
       canvas.getByRole('button', { name: /로그아웃/ }),
-      canvas.getByRole('button', { name: /탈퇴/ }),
     ];
 
     for (const item of order) {
@@ -96,9 +91,9 @@ export const Keyboard: Story = {
       await expect(item).toHaveFocus();
     }
 
-    // 탈퇴에서 Enter
+    // 로그아웃에서 Enter
     await userEvent.keyboard('{Enter}');
-    await expect(args.onWithdraw).toHaveBeenCalledOnce();
-    await expect(args.onLogout).not.toHaveBeenCalled();
+    await expect(args.onLogout).toHaveBeenCalledOnce();
+    await expect(args.onSectionChange).not.toHaveBeenCalled();
   },
 };

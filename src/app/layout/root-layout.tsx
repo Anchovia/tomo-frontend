@@ -18,7 +18,8 @@ export function RootLayout() {
 
   return (
     <>
-      {status === 'authenticated' ? (
+      {/* 로그인 상태로 지나는 인증 화면은 탈퇴 본인 확인 콜백뿐이다. 탈퇴 중에는 회원 메뉴를 보이지 않는다. */}
+      {status === 'authenticated' && !inAuthFlow ? (
         <MemberHeader />
       ) : (
         <HeaderGuest

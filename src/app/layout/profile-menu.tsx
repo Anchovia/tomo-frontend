@@ -37,7 +37,7 @@ export function ProfileMenu({
         </div>
         <MenuSeparator />
         <MenuItem icon="edit" className={ITEM_CLASS} onSelect={onProfile}>
-          프로필 설정
+          마이페이지
         </MenuItem>
         <MenuItem icon="bell" className={ITEM_CLASS} onSelect={onNotificationSettings}>
           알림 설정

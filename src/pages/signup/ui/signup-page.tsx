@@ -9,12 +9,13 @@ import {
   PRIVACY_CONSENT_DOCUMENT,
   TERMS_DOCUMENT,
 } from '@/entities/policy';
+import { isValidNickname, normalizeNickname } from '@/entities/user';
 import { type ImageErrorCode, ProfilePhoto } from '@/features/profile-photo';
 import { isApiError } from '@/shared/api';
 import { AgreementRow, Button, Input, PolicyViewer, toast } from '@/shared/ui';
 
 import { useRegisterProfile } from '../api/signup-api';
-import { isValidNickname, type NicknameStatus, normalizeNickname } from '../model/nickname';
+import type { NicknameStatus } from '../model/nickname';
 import { useNicknameAvailability } from '../model/use-nickname-availability';
 
 type AgreementKey = 'age14OrOlder' | 'termsAgreed' | 'privacyAgreed';

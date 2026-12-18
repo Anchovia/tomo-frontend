@@ -1,8 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
 import { NotificationItem, useNotificationStore } from '@/entities/notification';
 import { type SocialProvider, useMyProfile } from '@/entities/user';
+import { LogoutDialog } from '@/pages/settings';
 import { toast } from '@/shared/ui';
 
 import { Header, type HeaderMenu } from './header';
@@ -29,6 +30,7 @@ export function MemberHeader() {
   const navigate = useNavigate();
   const { data: profile, isPending, isError } = useMyProfile();
   const { notifications, markRead, markAllRead } = useNotificationStore();
+  const [logoutOpen, setLogoutOpen] = useState(false);
 
   useEffect(() => {
     if (isError) toast('프로필 정보를 불러오지 못했어요', { icon: 'info' });
@@ -45,30 +47,32 @@ export function MemberHeader() {
     : '';
 
   return (
-    <Header
-      homeHref="/"
-      menus={menus}
-      nickname={profile?.nickname ?? ''}
-      profileLoading={isPending}
-      account={account}
-      avatarSrc={profile?.profileImageUrl}
-      hasUnread={notifications.some((item) => !item.read)}
-      notifications={notifications.map((item) => (
-        <NotificationItem
-          key={item.id}
-          type={item.type}
-          state={item.read ? 'read' : 'unread'}
-          message={item.message}
-          time={item.time}
-          onClick={() => markRead(item.id)}
-        />
-      ))}
-      onReadAll={markAllRead}
-      onViewAll={() => navigate('/notifications')}
-      onProfile={() => navigate('/settings/profile')}
-      onNotificationSettings={() => navigate('/settings/notifications')}
-      // 로그아웃 확인 창과 API 연결은 계정 설정(#38, #39)에서 붙인다.
-      onLogout={() => navigate('/settings/profile')}
-    />
+    <>
+      <Header
+        homeHref="/"
+        menus={menus}
+        nickname={profile?.nickname ?? ''}
+        profileLoading={isPending}
+        account={account}
+        avatarSrc={profile?.profileImageUrl}
+        hasUnread={notifications.some((item) => !item.read)}
+        notifications={notifications.map((item) => (
+          <NotificationItem
+            key={item.id}
+            type={item.type}
+            state={item.read ? 'read' : 'unread'}
+            message={item.message}
+            time={item.time}
+            onClick={() => markRead(item.id)}
+          />
+        ))}
+        onReadAll={markAllRead}
+        onViewAll={() => navigate('/notifications')}
+        onProfile={() => navigate('/settings/profile')}
+        onNotificationSettings={() => navigate('/settings/notifications')}
+        onLogout={() => setLogoutOpen(true)}
+      />
+      <LogoutDialog open={logoutOpen} onOpenChange={setLogoutOpen} />
+    </>
   );
 }

@@ -28,7 +28,7 @@ async function logout() {
   try {
     await apiClient.post('/auth/logout');
   } finally {
-    // 서버 응답과 상관없이 이 기기의 토큰은 지운다. 세션 번호가 바뀌어 쿼리 캐시도 함께 비워진다.
+    // 서버 응답과 상관없이 이 기기의 토큰은 지운다. 세션 번호가 바뀌어 쿼리 캐시·알림도 함께 비워진다.
     clearSession();
   }
 }
@@ -44,6 +44,9 @@ export function useUpdateProfile() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: updateProfile,
+    // 사진과 닉네임 요청이 겹치면 서버가 409로 거절할 수 있다.
+    // 사진 검사가 끝나기 전에 닉네임을 저장하면 버튼 비활성만으로는 막지 못해, 같은 scope로 차례대로 보낸다.
+    scope: { id: 'update-profile' },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: myProfileQueryKey }),
   });
 }

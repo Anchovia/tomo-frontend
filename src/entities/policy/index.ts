@@ -6,4 +6,4 @@ export { TERMS_DOCUMENT } from './model/terms-document';
 export type { PolicyContentProps } from './ui/policy-content';
 export { PolicyContent } from './ui/policy-content';
 export type { PolicyDocumentPageProps } from './ui/policy-document-page';
-export { PolicyDocumentPage } from './ui/policy-document-page';
+export { PolicyDocumentBody, PolicyDocumentPage } from './ui/policy-document-page';

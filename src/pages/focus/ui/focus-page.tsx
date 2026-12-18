@@ -74,6 +74,10 @@ export function FocusPage() {
           disconnected: true,
           lastSeenAt: expired.seenAt,
         };
+  const recoveryExpired = useRecoveryExpired(
+    shown ? shown.disconnected : false,
+    shown ? shown.lastSeenAt : 0,
+  );
 
   if (shown) {
     const { session } = shown;
@@ -93,11 +97,14 @@ export function FocusPage() {
 
     return (
       <div className="mx-auto flex w-full max-w-content flex-1 flex-col items-center justify-center gap-24 py-48">
-        {shown.disconnected && <DisconnectedBanner lastSeenAt={shown.lastSeenAt} />}
+        {shown.disconnected && (
+          <DisconnectedBanner lastSeenAt={shown.lastSeenAt} recoveryExpired={recoveryExpired} />
+        )}
         <FocusStage
           session={session}
           remainingSeconds={shown.remainingSeconds}
           disconnected={shown.disconnected}
+          recoveryExpired={recoveryExpired}
           onPause={() =>
             updateStatus.mutate(
               { sessionId: session.sessionId, action: 'PAUSE' },
@@ -178,7 +185,23 @@ export function FocusPage() {
   );
 }
 
-function DisconnectedBanner({ lastSeenAt }: { lastSeenAt: number }) {
+function useRecoveryExpired(disconnected: boolean, lastSeenAt: number) {
+  const [expiredAt, setExpiredAt] = useState<number | null>(null);
+  useEffect(() => {
+    if (!disconnected) return;
+    const timer = setTimeout(() => setExpiredAt(lastSeenAt), lastSeenAt + RECOVERY_MS - Date.now());
+    return () => clearTimeout(timer);
+  }, [disconnected, lastSeenAt]);
+  return disconnected && expiredAt === lastSeenAt;
+}
+
+function DisconnectedBanner({
+  lastSeenAt,
+  recoveryExpired,
+}: {
+  lastSeenAt: number;
+  recoveryExpired: boolean;
+}) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -189,7 +212,9 @@ function DisconnectedBanner({ lastSeenAt }: { lastSeenAt: number }) {
 
   return (
     <Banner tone="warning" icon="wifi-off" className="w-[720px]">
-      {`연결이 끊어졌어요. ${left} 안에 다시 연결되면 집중을 이어갈 수 있어요.`}
+      {!recoveryExpired && leftSeconds > 0
+        ? `연결이 끊어졌어요. ${left} 안에 다시 연결되면 집중을 이어갈 수 있어요.`
+        : '연결이 끊어졌어요. 다시 연결되면 결과를 확인할 수 있어요.'}
     </Banner>
   );
 }

@@ -111,6 +111,13 @@ export const Disconnected: Story = {
   },
 };
 
+export const RecoveryExpired: Story = {
+  args: { disconnected: true, recoveryExpired: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('다시 연결되면 결과를 확인할 수 있어요')).toBeInTheDocument();
+  },
+};
+
 export const AwaitingExtension: Story = {
   args: {
     session: {

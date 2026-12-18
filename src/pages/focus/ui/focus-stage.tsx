@@ -23,6 +23,7 @@ export type FocusStageProps = {
   session: ActiveFocusSession;
   remainingSeconds: number;
   disconnected: boolean;
+  recoveryExpired?: boolean;
   onPause: () => void;
   onResume: () => void;
   onStop: () => Promise<unknown>;
@@ -35,6 +36,7 @@ export function FocusStage({
   session,
   remainingSeconds,
   disconnected,
+  recoveryExpired,
   onPause,
   onResume,
   onStop,
@@ -51,7 +53,9 @@ export function FocusStage({
   const seconds = String(remainingSeconds % 60).padStart(2, '0');
 
   const statusText = disconnected
-    ? '다시 연결되면 이어서 집중할 수 있어요'
+    ? recoveryExpired
+      ? '다시 연결되면 결과를 확인할 수 있어요'
+      : '다시 연결되면 이어서 집중할 수 있어요'
     : paused
       ? '일시정지됨 · 일시정지 시간은 순공시간에서 빠져요'
       : resting

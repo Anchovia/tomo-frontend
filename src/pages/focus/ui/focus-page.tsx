@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 
-import { useTodos } from '@/entities/todo';
 import {
   type FocusSetting,
   SetupCard,
@@ -15,6 +14,7 @@ import {
 import { isApiError } from '@/shared/api';
 import { Banner, toast } from '@/shared/ui';
 
+import { useAllTodos } from '../api/all-todos-query';
 import { FocusStage } from './focus-stage';
 
 const RECOVERY_MS = 5 * 60_000;
@@ -27,8 +27,10 @@ export function FocusPage() {
   const startSession = useStartFocusSession();
   const updateStatus = useUpdateFocusSessionStatus();
   const extendSession = useExtendFocusSession();
-  const { data: todayTodos, isError: isTodayTodosError } = useTodos({ status: 'TODAY' });
-  const { data: upcomingTodos, isError: isUpcomingTodosError } = useTodos({ status: 'EXPECTED' });
+  const { data: todayTodos, isError: isTodayTodosError } = useAllTodos({ status: 'TODAY' });
+  const { data: upcomingTodos, isError: isUpcomingTodosError } = useAllTodos({
+    status: 'EXPECTED',
+  });
 
   useEffect(() => {
     if (isTodayTodosError || isUpcomingTodosError) {

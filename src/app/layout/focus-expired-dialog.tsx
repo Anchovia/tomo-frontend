@@ -11,7 +11,10 @@ export function FocusExpiredDialog() {
     <ConfirmDialog
       open={expired !== null}
       onOpenChange={(open) => {
-        if (!open) clearLostFocusSession();
+        if (!open) {
+          navigate(`/focus/${expired?.session.sessionId}/result`);
+          clearLostFocusSession();
+        }
       }}
       title="연결이 끊겨 집중이 종료됐어요"
       description={
@@ -22,7 +25,7 @@ export function FocusExpiredDialog() {
         </>
       }
       confirmLabel="확인"
-      onConfirm={() => navigate(`/focus/${expired?.session.sessionId}/result`)}
+      onConfirm={() => {}}
     />
   );
 }

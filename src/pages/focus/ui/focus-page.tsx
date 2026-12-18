@@ -64,7 +64,13 @@ export function FocusPage() {
       ? { session, remainingSeconds, disconnected, lastSeenAt }
       : expired && {
           session: expired.session,
-          remainingSeconds: expired.session.phaseRemainingSeconds,
+          remainingSeconds: expired.session.phaseEndsAt
+            ? Math.max(
+                0,
+                expired.session.phaseRemainingSeconds -
+                  Math.round((lastSeenAt - expired.seenAt) / 1000),
+              )
+            : expired.session.phaseRemainingSeconds,
           disconnected: true,
           lastSeenAt: expired.seenAt,
         };

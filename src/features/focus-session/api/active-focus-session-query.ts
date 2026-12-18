@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
-import { apiClient, useAuthSession } from '@/shared/api';
+import { apiClient, isApiError, useAuthSession } from '@/shared/api';
 
 import type { ActiveFocusSessionResponse } from '../model/focus-session';
 import {
@@ -31,6 +31,7 @@ export function useActiveFocusSession() {
     queryKey: activeFocusSessionQueryKey,
     queryFn: getActiveFocusSession,
     enabled: authenticated,
+    retry: (count, error) => !(isApiError(error) && error.status < 500) && count < 3,
     refetchInterval: ({ state }) => {
       const phaseEndsAt = state.data?.session?.phaseEndsAt;
       const serverTime = state.data?.serverTime;

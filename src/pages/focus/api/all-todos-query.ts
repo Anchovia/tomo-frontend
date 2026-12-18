@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { type TodoListPage, type TodoListParams, todoQueryKeys } from '@/entities/todo';
-import { apiClient, useAuthSession } from '@/shared/api';
+import { apiClient, isApiError, useAuthSession } from '@/shared/api';
 
 async function getAllTodos(params: TodoListParams): Promise<TodoListPage> {
   const todo: TodoListPage['todo'] = [];
@@ -19,5 +19,6 @@ export function useAllTodos(params: TodoListParams) {
     queryKey: [...todoQueryKeys.list(params), 'all'],
     queryFn: () => getAllTodos(params),
     enabled: authenticated,
+    retry: (count, error) => !(isApiError(error) && error.status < 500) && count < 3,
   });
 }

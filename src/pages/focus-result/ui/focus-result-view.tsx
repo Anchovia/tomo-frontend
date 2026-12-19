@@ -61,7 +61,7 @@ export function FocusResultView({ session }: FocusResultViewProps) {
           <Badge>{FOCUS_RECORD_RESULT_LABEL[session.status]}</Badge>
         )}
         <h1 className="text-heading-1 text-text-primary">집중을 마쳤어요</h1>
-        <p className="text-body text-text-secondary">
+        <p className="max-w-full text-body wrap-break-word text-text-secondary">
           {session.todoTitle ?? NO_TODO_TITLE} · {formatRecordDay(session.startedAt)}{' '}
           {formatTimeRange(session.startedAt, session.endedAt)}
         </p>

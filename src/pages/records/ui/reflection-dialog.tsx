@@ -50,7 +50,7 @@ export function ReflectionDialog({
         <DialogHeader className="flex-row items-start">
           <div className="flex min-w-0 flex-1 flex-col gap-4">
             <DialogTitle>{reflection ? '집중 회고 수정' : '집중 회고 작성'}</DialogTitle>
-            <DialogDescription>{description}</DialogDescription>
+            <DialogDescription className="wrap-break-word">{description}</DialogDescription>
           </div>
           <DialogClose asChild>
             <IconButton icon="close" aria-label="닫기" />

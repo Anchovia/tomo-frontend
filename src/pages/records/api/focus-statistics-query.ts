@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import type { FocusSessionPeriod } from '@/entities/record';
 import { apiClient, isApiError, useAuthSession } from '@/shared/api';
 
+const focusStatisticsQueryKey = ['statistics', 'focus'] as const;
+
 type FocusStatisticsParams = {
   period: FocusSessionPeriod;
   date: string;
@@ -21,7 +23,7 @@ async function getFocusStatistics(params: FocusStatisticsParams) {
 export function useFocusStatistics(params: FocusStatisticsParams) {
   const authenticated = useAuthSession((state) => state.status === 'authenticated');
   return useQuery({
-    queryKey: ['statistics', 'focus', params],
+    queryKey: [...focusStatisticsQueryKey, params],
     queryFn: () => getFocusStatistics(params),
     enabled: authenticated,
     retry: (count, error) => !(isApiError(error) && error.status < 500) && count < 3,

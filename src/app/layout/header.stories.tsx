@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 import { MemoryRouter } from 'react-router';
 import { expect, fn, screen, userEvent } from 'storybook/test';
 
-import { NotificationItem, useNotificationStore } from '@/entities/notification';
+import { NotificationItem } from '@/entities/notification';
 
 import { Header, type HeaderProps } from './header';
 
@@ -69,8 +70,30 @@ export const KeyboardMenus: Story = {
   },
 };
 
-function HeaderWithStore(args: HeaderProps) {
-  const { notifications, markRead, markAllRead } = useNotificationStore();
+const SAMPLE_NOTIFICATIONS = [
+  {
+    id: 1,
+    type: 'todo' as const,
+    message: '디자인 컨셉 정리 예정 시간이에요.',
+    time: '25분 전',
+    read: false,
+  },
+  {
+    id: 2,
+    type: 'system' as const,
+    message: '11월 27일 02:00~04:00 서비스 점검이 있어요.',
+    time: '4시간 전',
+    read: false,
+  },
+];
+
+// 실제 화면은 MemberHeader가 알림 API를 연결한다. 스토리에서는 읽음 상태만 화면 안에서 바꾼다.
+function HeaderWithNotifications(args: HeaderProps) {
+  const [notifications, setNotifications] = useState(SAMPLE_NOTIFICATIONS);
+  const markRead = (id: number) =>
+    setNotifications((items) =>
+      items.map((item) => (item.id === id ? { ...item, read: true } : item)),
+    );
 
   return (
     <Header
@@ -86,33 +109,13 @@ function HeaderWithStore(args: HeaderProps) {
           onClick={() => markRead(item.id)}
         />
       ))}
-      onReadAll={markAllRead}
+      onReadAll={() => setNotifications((items) => items.map((item) => ({ ...item, read: true })))}
     />
   );
 }
 
 export const ReadNotifications: Story = {
-  beforeEach: () => {
-    useNotificationStore.setState({
-      notifications: [
-        {
-          id: '1',
-          type: 'todo',
-          message: '디자인 컨셉 정리 예정 시간이에요.',
-          time: '25분 전',
-          read: false,
-        },
-        {
-          id: '2',
-          type: 'system',
-          message: '11월 27일 02:00~04:00 서비스 점검이 있어요.',
-          time: '4시간 전',
-          read: false,
-        },
-      ],
-    });
-  },
-  render: (args) => <HeaderWithStore {...args} />,
+  render: (args) => <HeaderWithNotifications {...args} />,
   play: async ({ canvas }) => {
     const bell = canvas.getByRole('button', { name: '알림' });
     await expect(bell.querySelector('span[aria-hidden]')).toBeInTheDocument();

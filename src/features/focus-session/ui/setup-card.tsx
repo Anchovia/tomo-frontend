@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { Todo } from '@/entities/todo';
 import { Button } from '@/shared/ui';
 
+import { DEFAULT_FOCUS_SETTING } from '../model/focus-session';
 import { Dial } from './dial';
 import { PresetChip } from './preset-chip';
 import { Stepper } from './stepper';
@@ -46,9 +47,9 @@ export function SetupCard({
     [...today, ...upcoming, ...(linkedTodo ? [linkedTodo] : [])].find(
       (item) => item.todoId === todoId,
     ) ?? null;
-  const [focusMinutes, setFocusMinutes] = useState(25);
-  const [breakMinutes, setBreakMinutes] = useState(5);
-  const [cycles, setCycles] = useState(4);
+  const [focusMinutes, setFocusMinutes] = useState<number>(DEFAULT_FOCUS_SETTING.focusMinutes);
+  const [breakMinutes, setBreakMinutes] = useState<number>(DEFAULT_FOCUS_SETTING.breakMinutes);
+  const [cycles, setCycles] = useState<number>(DEFAULT_FOCUS_SETTING.repeatCount);
 
   return (
     <div className="flex items-center gap-64 rounded-3xl bg-bg-soft p-48">

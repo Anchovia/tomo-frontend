@@ -61,3 +61,6 @@ export type FocusSessionTodoResponse = {
   repeatCount: number;
   startedAt: string;
 };
+
+/** 집중 시작 화면(SetupCard)의 처음 값. 알림의 "바로 집중 시작"도 이 값으로 바로 시작한다. */
+export const DEFAULT_FOCUS_SETTING = { focusMinutes: 25, breakMinutes: 5, repeatCount: 4 } as const;

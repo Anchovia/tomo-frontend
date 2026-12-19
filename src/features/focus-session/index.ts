@@ -15,6 +15,7 @@ export type {
   FocusSessionStatus,
   StartFocusSessionRequest,
 } from './model/focus-session';
+export { DEFAULT_FOCUS_SETTING } from './model/focus-session';
 export { clearLostFocusSession } from './model/lost-focus-session';
 export type { DialProps } from './ui/dial';
 export { Dial } from './ui/dial';

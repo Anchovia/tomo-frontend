@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 
 import { isFocusSessionNotFound, useFocusSessionDetail } from '@/entities/record';
 import { Button, EmptyState } from '@/shared/ui';
@@ -9,7 +9,10 @@ import { RecordDetailView } from './record-detail-view';
 export function RecordDetailPage() {
   const navigate = useNavigate();
   const { sessionId } = useParams();
+  const [searchParams] = useSearchParams();
   const sessionQuery = useFocusSessionDetail(sessionId ?? null);
+
+  const goBack = () => navigate({ pathname: '/records', search: searchParams.toString() });
 
   const renderDetail = () => {
     if (sessionQuery.isError) {
@@ -17,7 +20,7 @@ export function RecordDetailPage() {
         <EmptyState
           icon="clock"
           title="집중 기록을 찾을 수 없어요"
-          action={<Button onClick={() => navigate('/records')}>목록으로</Button>}
+          action={<Button onClick={goBack}>목록으로</Button>}
         />
       ) : (
         <EmptyState
@@ -35,12 +38,7 @@ export function RecordDetailPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-content flex-col gap-24 pt-48 pb-[96px]">
-      <Button
-        variant="ghost"
-        icon="chevron-left"
-        onClick={() => navigate('/records')}
-        className="self-start"
-      >
+      <Button variant="ghost" icon="chevron-left" onClick={goBack} className="self-start">
         집중 기록
       </Button>
       {renderDetail()}

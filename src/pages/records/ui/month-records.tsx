@@ -27,7 +27,7 @@ export function MonthRecords({ month, onOpenDay }: MonthRecordsProps) {
 
   const renderList = () => {
     if (
-      (sessionsQuery.isError && !sessionsQuery.data) ||
+      (sessionsQuery.isError && sessions.length === 0) ||
       (statisticsQuery.isError && !statisticsQuery.data)
     ) {
       return (

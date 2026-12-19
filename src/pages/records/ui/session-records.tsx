@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 
 import { RecordListItem, toFocusRecordSummary, useFocusSessionList } from '@/entities/record';
 import { toDateKey } from '@/shared/lib';
@@ -25,6 +25,7 @@ type SessionRecordsProps = {
 
 export function SessionRecords({ unit, date }: SessionRecordsProps) {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const params = toPeriodParams(unit, date);
   const sessionsQuery = useFocusSessionList(params);
   const statisticsQuery = useFocusStatistics(params);
@@ -40,7 +41,10 @@ export function SessionRecords({ unit, date }: SessionRecordsProps) {
   };
 
   const renderList = () => {
-    if ((sessionsQuery.isError && !pages) || (statisticsQuery.isError && !statisticsQuery.data)) {
+    if (
+      (sessionsQuery.isError && sessions.length === 0) ||
+      (statisticsQuery.isError && !statisticsQuery.data)
+    ) {
       return (
         <RecordsError
           onRetry={() => {
@@ -82,7 +86,12 @@ export function SessionRecords({ unit, date }: SessionRecordsProps) {
                     reflection:
                       session.recordId === null ? null : (session.reflection ?? '한 줄 회고 없음'),
                   }}
-                  onOpen={() => navigate(`/records/${session.sessionId}`)}
+                  onOpen={() =>
+                    navigate({
+                      pathname: `/records/${session.sessionId}`,
+                      search: searchParams.toString(),
+                    })
+                  }
                 />
               </li>
             ))}

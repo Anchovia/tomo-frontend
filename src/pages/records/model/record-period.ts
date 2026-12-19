@@ -86,10 +86,8 @@ export function groupByDay(sessions: FocusSessionListItem[]) {
   return groups;
 }
 
-export function toDailyFocusMinutes(points: { key: string; focusSeconds: number }[]) {
-  return Object.fromEntries(
-    points.map((point) => [point.key, Math.floor(point.focusSeconds / 60)]),
-  );
+export function toDailyFocusSeconds(points: { key: string; focusSeconds: number }[]) {
+  return Object.fromEntries(points.map((point) => [point.key, point.focusSeconds]));
 }
 
 export function formatDayTitle(date: Date, today: Date) {
@@ -102,29 +100,30 @@ export function formatDayTitle(date: Date, today: Date) {
 type RecordWeekGroup = {
   start: Date;
   days: RecordDaySummary[];
-  focusMinutes: number;
+  focusSeconds: number;
 };
 
 export function groupByWeek(
   sessions: FocusSessionListItem[],
-  dailyMinutes: Record<string, number>,
+  dailySeconds: Record<string, number>,
 ) {
   const weeks: RecordWeekGroup[] = [];
   for (const { date, sessions: daySessions } of groupByDay(sessions)) {
     const start = startOfWeek(date, RECORD_WEEK_STARTS_ON);
+    const focusSeconds = dailySeconds[toDateKey(date)];
     const day: RecordDaySummary = {
       date: toDateKey(date),
       sessionCount: daySessions.length,
       completedCount: daySessions.filter((session) => session.status === 'COMPLETED').length,
-      focusMinutes: dailyMinutes[toDateKey(date)],
+      focusMinutes: Math.floor(focusSeconds / 60),
       todoTitles: [...new Set(daySessions.map((session) => session.todoTitle ?? NO_TODO_TITLE))],
     };
     const last = weeks.at(-1);
     if (last && isSameDay(last.start, start)) {
       last.days.push(day);
-      last.focusMinutes += day.focusMinutes;
+      last.focusSeconds += focusSeconds;
     } else {
-      weeks.push({ start, days: [day], focusMinutes: day.focusMinutes });
+      weeks.push({ start, days: [day], focusSeconds });
     }
   }
   return weeks;

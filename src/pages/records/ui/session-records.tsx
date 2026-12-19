@@ -8,7 +8,7 @@ import { useFocusStatistics } from '../api/focus-statistics-query';
 import {
   formatDayTitle,
   groupByDay,
-  toDailyFocusMinutes,
+  toDailyFocusSeconds,
   toPeriodParams,
   toRecordStats,
   uniqueBySessionId,
@@ -62,7 +62,7 @@ export function SessionRecords({ unit, date }: SessionRecordsProps) {
       return <RecordsEmpty unit={unit} date={date} />;
     }
     const today = new Date();
-    const dailyMinutes = toDailyFocusMinutes(statistics.chart.points);
+    const dailySeconds = toDailyFocusSeconds(statistics.chart.points);
     return (
       <>
         {groupByDay(sessions).map((group) => (
@@ -74,7 +74,7 @@ export function SessionRecords({ unit, date }: SessionRecordsProps) {
             focusMinutes={
               unit === 'day'
                 ? Math.floor(statistics.summary.focusSeconds / 60)
-                : dailyMinutes[toDateKey(group.date)]
+                : Math.floor(dailySeconds[toDateKey(group.date)] / 60)
             }
           >
             {group.sessions.map((session) => (

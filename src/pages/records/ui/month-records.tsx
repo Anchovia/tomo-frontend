@@ -3,7 +3,7 @@ import { useFocusStatistics } from '../api/focus-statistics-query';
 import {
   formatWeekTitle,
   groupByWeek,
-  toDailyFocusMinutes,
+  toDailyFocusSeconds,
   toPeriodParams,
   toRecordStats,
   uniqueBySessionId,
@@ -47,11 +47,11 @@ export function MonthRecords({ month, onOpenDay }: MonthRecordsProps) {
       return <RecordsEmpty unit="month" date={month} />;
     }
     const today = new Date();
-    return groupByWeek(sessions, toDailyFocusMinutes(statistics.chart.points)).map((week) => (
+    return groupByWeek(sessions, toDailyFocusSeconds(statistics.chart.points)).map((week) => (
       <RecordGroupCard
         key={week.start.getTime()}
         title={formatWeekTitle(week.start, month, today)}
-        focusMinutes={week.focusMinutes}
+        focusMinutes={Math.floor(week.focusSeconds / 60)}
       >
         {week.days.map((day) => (
           <li key={day.date}>

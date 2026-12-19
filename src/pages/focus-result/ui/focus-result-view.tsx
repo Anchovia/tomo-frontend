@@ -45,10 +45,9 @@ export function FocusResultView({ session }: FocusResultViewProps) {
         ...toReflectionRequest(values),
       });
     } catch (error) {
-      if (!leavingRef.current) toast(getReflectionErrorMessage(error), { icon: 'info' });
+      toast(getReflectionErrorMessage(error), { icon: 'info' });
       return;
     }
-    if (leavingRef.current) return;
     goToRecord();
   };
 
@@ -87,7 +86,7 @@ export function FocusResultView({ session }: FocusResultViewProps) {
       </Card>
 
       <ConfirmDialog
-        open={blocker.state === 'blocked'}
+        open={blocker.state === 'blocked' && !createReflection.isPending}
         onOpenChange={(open) => {
           if (!open && !leavingRef.current) blocker.reset?.();
         }}

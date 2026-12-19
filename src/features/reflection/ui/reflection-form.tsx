@@ -107,7 +107,11 @@ export function ReflectionForm({ mode, defaultValues, onSubmit, onCancel }: Refl
       />
 
       <div className="flex justify-end gap-8">
-        <Button variant={mode === 'create' ? 'ghost' : 'secondary'} onClick={onCancel}>
+        <Button
+          variant={mode === 'create' ? 'ghost' : 'secondary'}
+          aria-disabled={mode === 'create' && isSubmitting}
+          onClick={onCancel}
+        >
           {mode === 'create' ? '건너뛰기' : '취소'}
         </Button>
         <Button type="submit" variant="primary" aria-disabled={isSubmitting}>

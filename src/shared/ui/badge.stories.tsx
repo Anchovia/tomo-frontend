@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, within } from 'storybook/test';
 
 import { Badge } from './badge';
 
@@ -35,4 +36,22 @@ export const Tones: Story = {
       <Badge tone="warning">중단</Badge>
     </div>
   ),
+};
+
+export const Wrap: Story = {
+  args: {
+    wrap: true,
+    children: '기타 · 회의 링크 https://example.com/meeting/weekly-design-review 확인',
+  },
+  decorators: [
+    (Story) => (
+      <div className="w-[160px]">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const badge = within(canvasElement).getByText(/회의 링크/);
+    await expect(badge.scrollWidth).toBeLessThanOrEqual(160);
+  },
 };

@@ -106,7 +106,7 @@ export const DoneButton: Story = {
 };
 
 export const DeleteFailed: Story = {
-  args: { onDelete: fn(() => Promise.reject(new Error('network'))) },
+  args: { onDelete: fn(() => Promise.reject(new Error('네트워크 연결을 확인해 주세요.'))) },
   play: async () => {
     const manager = within(await screen.findByRole('dialog', { name: '카테고리 관리' }));
 
@@ -114,8 +114,7 @@ export const DeleteFailed: Story = {
     const confirm = await screen.findByRole('alertdialog');
     await userEvent.click(within(confirm).getByRole('button', { name: '삭제하기' }));
 
-    // 창은 열린 채로 실패 문구가 보이고, 다시 시도할 수 있다
-    // ApiError가 아닌 실패(네트워크)는 getCategoryErrorMessage가 이 문구를 준다
+    // 페이지가 문구로 바꿔 던진 실패를 그대로 보여 준다.
     await expect(await within(confirm).findByRole('alert')).toHaveTextContent(
       '네트워크 연결을 확인해 주세요.',
     );
@@ -124,14 +123,13 @@ export const DeleteFailed: Story = {
 };
 
 export const RenameFailed: Story = {
-  args: { onRename: fn(() => Promise.reject(new Error('network'))) },
+  args: { onRename: fn(() => Promise.reject(new Error('네트워크 연결을 확인해 주세요.'))) },
   play: async () => {
     const manager = within(await screen.findByRole('dialog', { name: '카테고리 관리' }));
 
     await userEvent.click(manager.getByRole('button', { name: '디자인 수정' }));
     await userEvent.keyboard('UI 디자인{Enter}');
 
-    // ApiError가 아닌 실패(네트워크)는 getCategoryErrorMessage가 이 문구를 준다
     await expect(await manager.findByText('네트워크 연결을 확인해 주세요.')).toBeVisible();
     await expect(manager.getByRole('textbox', { name: '디자인 새 이름' })).toHaveValue('UI 디자인');
   },

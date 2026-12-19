@@ -56,6 +56,8 @@ export function TodoForm({
     resetOptions: { keepDirtyValues: true },
   });
 
+  const noCategories = categoriesLoaded && categories.length === 0;
+
   useEffect(() => {
     if (!categoriesLoaded) return;
     const current = getValues('categoryName');
@@ -86,11 +88,15 @@ export function TodoForm({
           render={({ field }) => (
             <Select
               label={<RequiredLabel>카테고리</RequiredLabel>}
-              placeholder="선택하거나 새로 만들기"
+              placeholder={noCategories ? '없음' : '카테고리 선택'}
               value={field.value}
               onValueChange={field.onChange}
+              disabled={noCategories}
               status={errors.categoryName ? 'error' : 'default'}
-              helper={errors.categoryName?.message}
+              helper={
+                errors.categoryName?.message ??
+                (noCategories ? '사이드바의 + 로 카테고리를 먼저 만들어 주세요.' : undefined)
+              }
             >
               {categories.map((category) => (
                 <SelectItem key={category.categoryId} value={category.name}>

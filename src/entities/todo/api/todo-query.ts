@@ -1,6 +1,12 @@
-import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  QueryClient,
+  skipToken,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
-import { apiClient, useAuthSession } from '@/shared/api';
+import { apiClient, isApiError, useAuthSession } from '@/shared/api';
 
 import type { TodoDetail, TodoListPage, TodoListParams } from '../model/todo';
 
@@ -34,6 +40,32 @@ async function getTodo(todoId: number): Promise<TodoDetail> {
   return { ...response.data, todoId };
 }
 
+const retry = (failureCount: number, error: unknown) =>
+  !(isApiError(error) && error.status >= 400 && error.status < 500) && failureCount < 3;
+
+async function getAllTodos(params: TodoListParams): Promise<TodoListPage> {
+  const todo: TodoListPage['todo'] = [];
+  for (let page = 0; ; page += 1) {
+    const response = await apiClient.get<TodoListPage>('/todos', { params: { ...params, page } });
+    todo.push(...response.data.todo);
+    const { size, totalElements } = response.data;
+    if (response.data.todo.length === 0 || (page + 1) * size >= totalElements) {
+      return { ...response.data, todo };
+    }
+  }
+}
+
+export function useAllTodos(params: Omit<TodoListParams, 'page'> = {}) {
+  const authenticated = useAuthSession((state) => state.status === 'authenticated');
+  return useQuery({
+    queryKey: [...todoQueryKeys.list(params), 'all'],
+    queryFn: () => getAllTodos(params),
+    enabled: authenticated,
+    placeholderData: keepPreviousData,
+    retry,
+  });
+}
+
 export function useTodos(params: TodoListParams = {}) {
   const authenticated = useAuthSession((state) => state.status === 'authenticated');
   return useQuery({
@@ -41,14 +73,30 @@ export function useTodos(params: TodoListParams = {}) {
     queryFn: () => getTodos(params),
     enabled: authenticated,
     placeholderData: keepPreviousData,
+    retry,
   });
+}
+
+// 목록에서 이미 받은 To-do가 있으면 상세 응답이 오기 전까지 그 값으로 먼저 그린다
+function findTodoInLists(queryClient: QueryClient, todoId: number | null) {
+  if (todoId === null) return undefined;
+  for (const [, page] of queryClient.getQueriesData<TodoListPage>({
+    queryKey: todoQueryKeys.lists(),
+  })) {
+    const todo = page?.todo.find((item) => item.todoId === todoId);
+    if (todo) return todo;
+  }
+  return undefined;
 }
 
 // 상세. 수정 폼을 열 때 최신 값으로 채우려고 쓴다.
 export function useTodo(todoId: number | null) {
   const authenticated = useAuthSession((state) => state.status === 'authenticated');
+  const queryClient = useQueryClient();
   return useQuery({
     queryKey: todoQueryKeys.detail(todoId ?? 0),
     queryFn: authenticated && todoId !== null ? () => getTodo(todoId) : skipToken,
+    placeholderData: () => findTodoInLists(queryClient, todoId),
+    retry,
   });
 }

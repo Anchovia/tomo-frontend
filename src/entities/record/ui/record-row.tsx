@@ -3,7 +3,7 @@ import { Badge } from '@/shared/ui';
 
 import {
   FOCUS_RECORD_RESULT_LABEL,
-  FocusRecord,
+  FocusRecordSummary,
   formatClock,
   formatFocusMinutes,
   formatRecordDay,
@@ -11,7 +11,7 @@ import {
 } from '../model/record';
 
 export type RecordRowProps = {
-  record: FocusRecord;
+  record: FocusRecordSummary;
   onOpen?: () => void;
   className?: string;
 };

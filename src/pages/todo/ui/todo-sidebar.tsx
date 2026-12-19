@@ -1,9 +1,6 @@
 import { IconButton, SideNav, SideNavGroup, SideNavItem, SideNavSeparator } from '@/shared/ui';
 
-export type TodoView =
-  | { type: 'TODAY' | 'EXPECTED' | 'ALL' }
-  | { type: 'CATEGORY'; categoryId: number }
-  | { type: 'CALENDAR' };
+import { TODO_VIEW_LABEL, TodoView } from '../model/todo-view';
 
 export type TodoSidebarCategory = {
   categoryId: number;
@@ -13,7 +10,7 @@ export type TodoSidebarCategory = {
 
 export type TodoSidebarProps = {
   view: TodoView;
-  counts: { today: number; expected: number; all: number };
+  counts: { today?: number; expected?: number; all?: number };
   categories: TodoSidebarCategory[];
   onViewChange: (view: TodoView) => void;
   onManageCategories: () => void;
@@ -21,9 +18,9 @@ export type TodoSidebarProps = {
 };
 
 const FILTERS = [
-  { type: 'TODAY', label: '오늘', icon: 'today', countKey: 'today' },
-  { type: 'EXPECTED', label: '예정', icon: 'upcoming', countKey: 'expected' },
-  { type: 'ALL', label: '전체', icon: 'list', countKey: 'all' },
+  { type: 'TODAY', icon: 'today', countKey: 'today' },
+  { type: 'EXPECTED', icon: 'upcoming', countKey: 'expected' },
+  { type: 'ALL', icon: 'list', countKey: 'all' },
 ] as const;
 
 export function TodoSidebar({
@@ -41,7 +38,7 @@ export function TodoSidebar({
           <SideNavItem
             key={filter.type}
             icon={filter.icon}
-            label={filter.label}
+            label={TODO_VIEW_LABEL[filter.type]}
             count={counts[filter.countKey]}
             active={view.type === filter.type}
             onClick={() => onViewChange({ type: filter.type })}

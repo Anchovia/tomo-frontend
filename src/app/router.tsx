@@ -13,7 +13,7 @@ import { SignupPage } from '@/pages/signup';
 import { StatsPage } from '@/pages/stats';
 import { ErrorPage, NotFoundPage } from '@/pages/status';
 import { TermsPage } from '@/pages/terms';
-import { TodoPage } from '@/pages/todo';
+import { TodoDetailView, TodoListView, TodoPage } from '@/pages/todo';
 
 import { RootLayout } from './layout/root-layout';
 import { GuestOnly, HomeOrLanding, RequireAuth, SignupOnly } from './routes/route-guards';
@@ -52,7 +52,14 @@ export const router = createBrowserRouter([
           {
             element: <RequireAuth />,
             children: [
-              { path: 'todo', element: <TodoPage /> },
+              {
+                path: 'todo',
+                element: <TodoPage />,
+                children: [
+                  { index: true, element: <TodoListView /> },
+                  { path: ':todoId', element: <TodoDetailView /> },
+                ],
+              },
               { path: 'calendar', element: <CalendarPage /> },
               { path: 'focus', element: <FocusPage /> },
               { path: 'focus/:sessionId/result', element: <FocusResultPage /> },

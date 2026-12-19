@@ -50,6 +50,13 @@ export const Edit: Story = {
   },
 };
 
+export const NoCategories: Story = {
+  args: { categories: [], categoriesLoaded: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('사이드바의 + 로 카테고리를 먼저 만들어 주세요.')).toBeVisible();
+  },
+};
+
 // IA-005: 제목 없이 제출 → 에러 표시 + 제목으로 포커스
 export const TitleError: Story = {
   play: async ({ canvasElement, args }) => {
@@ -152,5 +159,24 @@ export const PickCategory: Story = {
       expect.objectContaining({ categoryName: '학습' }),
       expect.anything(),
     );
+  },
+};
+
+// 등록 버튼을 빠르게 두 번 눌러도 제출은 한 번만 된다
+export const DoubleClickSubmit: Story = {
+  args: {
+    defaultValues: {
+      ...EMPTY_TODO_FORM,
+      title: '디자인 컨셉 정리',
+      categoryName: '디자인',
+      dueDate: '2026-11-24',
+      estimatedMinutes: '25',
+    },
+    onSubmit: fn(() => new Promise<void>(() => {})),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.dblClick(canvas.getByRole('button', { name: '등록' }));
+    await expect(args.onSubmit).toHaveBeenCalledOnce();
   },
 };

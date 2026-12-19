@@ -10,10 +10,13 @@ import { apiClient, isApiError, useAuthSession } from '@/shared/api';
 import type { TodoBody, TodoDetail, TodoListPage } from '../model/todo';
 import { calendarQueryKeys, categoryQueryKeys, todoQueryKeys } from './todo-query';
 
-function invalidateTodoViews(queryClient: QueryClient, { withCategories = false } = {}) {
+async function invalidateTodoViews(queryClient: QueryClient, { withCategories = false } = {}) {
   const keys: QueryKey[] = [todoQueryKeys.all, calendarQueryKeys.all];
   if (withCategories) keys.push(categoryQueryKeys.all);
-  return Promise.all(keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+  // 아직 데이터가 없는 쿼리는 무효화해도 진행 중인 요청을 그대로 이어 받아 변경 전 응답이 남는다
+  // 먼저 취소해서 무효화가 새 요청을 보내게 한다
+  await Promise.all(keys.map((queryKey) => queryClient.cancelQueries({ queryKey })));
+  await Promise.all(keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
 }
 
 function removeTodoDetailIfNotFound(queryClient: QueryClient, todoId: number, error: unknown) {
@@ -28,7 +31,9 @@ export function useCreateTodo() {
     mutationFn: async (body: TodoBody) => {
       await apiClient.post('/todos', body);
     },
-    onSettled: () => invalidateTodoViews(queryClient, { withCategories: true }),
+    onSettled: () => {
+      void invalidateTodoViews(queryClient, { withCategories: true });
+    },
   });
 }
 
@@ -38,8 +43,23 @@ export function useUpdateTodo() {
     mutationFn: async ({ todoId, body }: { todoId: number; body: Partial<TodoBody> }) => {
       await apiClient.patch(`/todos/${todoId}`, body);
     },
+    onSuccess: (_, { todoId, body }) => {
+      queryClient.setQueriesData<TodoListPage>({ queryKey: todoQueryKeys.lists() }, (page) =>
+        page
+          ? {
+              ...page,
+              todo: page.todo.map((todo) => (todo.todoId === todoId ? { ...todo, ...body } : todo)),
+            }
+          : page,
+      );
+      queryClient.setQueryData<TodoDetail>(todoQueryKeys.detail(todoId), (detail) =>
+        detail ? { ...detail, ...body } : detail,
+      );
+    },
     onError: (error, { todoId }) => removeTodoDetailIfNotFound(queryClient, todoId, error),
-    onSettled: () => invalidateTodoViews(queryClient, { withCategories: true }),
+    onSettled: () => {
+      void invalidateTodoViews(queryClient, { withCategories: true });
+    },
   });
 }
 
@@ -53,7 +73,9 @@ export function useDeleteTodo() {
       queryClient.removeQueries({ queryKey: todoQueryKeys.detail(todoId) });
     },
     onError: (error, todoId) => removeTodoDetailIfNotFound(queryClient, todoId, error),
-    onSettled: () => invalidateTodoViews(queryClient, { withCategories: true }),
+    onSettled: () => {
+      void invalidateTodoViews(queryClient, { withCategories: true });
+    },
   });
 }
 

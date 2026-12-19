@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 
+import { useAllTodos, useTodo } from '@/entities/todo';
 import {
   type FocusSetting,
   SetupCard,
@@ -14,14 +15,20 @@ import {
 import { isApiError } from '@/shared/api';
 import { Banner, toast } from '@/shared/ui';
 
-import { useAllTodos } from '../api/all-todos-query';
 import { FocusStage } from './focus-stage';
 import { SetupCardSkeleton } from './setup-card-skeleton';
 
 const RECOVERY_MS = 5 * 60_000;
 
+function parseTodoId(value: string | null) {
+  const id = Number(value);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
 export function FocusPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialTodoId = parseTodoId(searchParams.get('todoId'));
   const { data, isPending, isError, refetch } = useActiveFocusSession();
   const { session, disconnected, lastSeenAt, expired } = useFocusSessionConnection();
   const remainingSeconds = useRemainingSeconds();
@@ -38,6 +45,10 @@ export function FocusPage() {
     isPending: isUpcomingTodosPending,
     isError: isUpcomingTodosError,
   } = useAllTodos({ status: 'EXPECTED' });
+
+  const linkedTodo = useTodo(initialTodoId).data;
+  const todayList = todayTodos?.todo.filter((todo) => !todo.completed) ?? [];
+  const upcomingList = upcomingTodos?.todo.filter((todo) => !todo.completed) ?? [];
 
   useEffect(() => {
     if (isTodayTodosError || isUpcomingTodosError) {
@@ -172,12 +183,15 @@ export function FocusPage() {
         <>
           <h1 className="text-heading-1 text-text-primary">집중 시작</h1>
           <SetupCard
-            today={todayTodos?.todo.filter((todo) => !todo.completed) ?? []}
-            upcoming={upcomingTodos?.todo.filter((todo) => !todo.completed) ?? []}
+            key={initialTodoId ?? 'none'}
+            today={todayList}
+            upcoming={upcomingList}
             onAddTodo={() => navigate('/todo')}
             onStart={handleStart}
             pending={startSession.isPending}
             todosLoading={isTodayTodosPending || isUpcomingTodosPending}
+            initialTodoId={initialTodoId}
+            linkedTodo={linkedTodo?.completed ? null : linkedTodo}
           />
         </>
       )}

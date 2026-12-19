@@ -1,4 +1,11 @@
-import { cn, formatPeriodLabel, isSamePeriod, PeriodUnit, shiftPeriod } from '../lib';
+import {
+  cn,
+  formatPeriodLabel,
+  isSamePeriod,
+  PeriodUnit,
+  shiftPeriod,
+  type WeekStartsOn,
+} from '../lib';
 import { Button } from './button';
 import { IconButton } from './icon-button';
 import { Segmented, SegmentedItem } from './segmented';
@@ -25,6 +32,7 @@ export interface PeriodToolbarProps {
   onUnitChange?: (unit: PeriodUnit) => void;
   onDateChange: (date: Date) => void;
   today?: Date;
+  weekStartsOn?: WeekStartsOn;
   className?: string;
 }
 
@@ -34,15 +42,16 @@ export function PeriodToolbar({
   onUnitChange,
   onDateChange,
   today = new Date(),
+  weekStartsOn = 0,
   className,
 }: PeriodToolbarProps) {
-  const isCurrentPeriod = isSamePeriod(date, today, unit);
+  const isCurrentPeriod = isSamePeriod(date, today, unit, weekStartsOn);
   const stepLabel = STEP_LABEL[unit];
 
   return (
     <div className={cn('flex items-center justify-between', className)}>
       <h2 aria-live="polite" className="text-heading-2 text-text-primary">
-        {formatPeriodLabel(date, unit)}
+        {formatPeriodLabel(date, unit, weekStartsOn)}
       </h2>
 
       <div className="flex items-center gap-24">

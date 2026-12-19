@@ -1,3 +1,4 @@
+export type { WeekStartsOn } from './calendar-date';
 export {
   addDays,
   addMonths,

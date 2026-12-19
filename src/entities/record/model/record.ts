@@ -63,10 +63,10 @@ export function getHeatmapLevel(focusMinutes: number): HeatmapLevel {
 
 export type FocusSessionPeriod = 'DAY' | 'WEEK' | 'MONTH';
 
-export type FocusSessionListParams = {
-  period: FocusSessionPeriod;
-  date?: string;
-};
+// todoId로 조회할 때만 period를 생략 가능하다
+export type FocusSessionListParams =
+  | { period: FocusSessionPeriod; date?: string; todoId?: number }
+  | { period?: undefined; date?: undefined; todoId: number };
 
 export type FocusSessionListItem = {
   sessionId: string;
@@ -80,6 +80,7 @@ export type FocusSessionListItem = {
   reflection: string | null;
   startedAt: string;
   endedAt: string;
+  currentCount: number;
 };
 
 export type FocusSessionListResponse = {
@@ -87,6 +88,7 @@ export type FocusSessionListResponse = {
   page: number;
   size: number;
   totalElements: number;
+  completedCount: number;
 };
 
 export type FocusSessionDetail = {
@@ -100,6 +102,33 @@ export type FocusSessionDetail = {
   totalPausedMinutes: number;
   totalBreakMinutes: number;
   todoTitle: string | null;
+  recordId: number | null;
   startedAt: string;
   endedAt: string;
+  todoId: number | null;
 };
+
+// RecordRow에 필요한 값
+export type FocusRecordSummary = Pick<
+  FocusRecord,
+  'result' | 'startedAt' | 'focusMinutes' | 'pomodoroCount'
+> & { todo: { title: string } | null };
+
+export function toFocusRecordSummary(item: FocusSessionListItem): FocusRecordSummary {
+  return {
+    result: item.status,
+    startedAt: item.startedAt,
+    focusMinutes: item.totalFocusMinutes,
+    pomodoroCount: item.currentCount,
+    todo: item.todoTitle === null ? null : { title: item.todoTitle },
+  };
+}
+
+export function toFocusSessionStats(session: FocusSessionDetail) {
+  return [
+    { label: '순공시간', value: formatFocusMinutes(session.totalFocusMinutes) },
+    { label: '뽀모도로', value: `${session.currentCount}회` },
+    { label: '일시정지', value: formatFocusMinutes(session.totalPausedMinutes) },
+    { label: '휴식', value: formatFocusMinutes(session.totalBreakMinutes) },
+  ];
+}

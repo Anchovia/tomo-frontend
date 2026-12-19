@@ -2,17 +2,10 @@ import { formatFocusMinutes } from '@/entities/record';
 import { cn } from '@/shared/lib';
 import { Icon } from '@/shared/ui';
 
+import type { RecordDaySummary } from '../model/record-period';
+
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const VISIBLE_TODO_COUNT = 2;
-
-export type RecordDaySummary = {
-  // 로컬 날짜 YYYY-MM-DD
-  date: string;
-  sessionCount: number;
-  completedCount: number;
-  focusMinutes: number;
-  todoTitles: string[];
-};
 
 export type RecordDayRowProps = {
   day: RecordDaySummary;

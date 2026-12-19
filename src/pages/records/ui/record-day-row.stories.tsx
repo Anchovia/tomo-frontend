@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
-import { RecordDayRow, type RecordDaySummary } from './record-day-row';
+import type { RecordDaySummary } from '../model/record-period';
+import { RecordDayRow } from './record-day-row';
 
 const baseDay: RecordDaySummary = {
   date: '2026-11-24',

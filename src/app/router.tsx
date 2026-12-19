@@ -7,7 +7,7 @@ import { LoginPage } from '@/pages/login';
 import { NotificationsPage } from '@/pages/notifications';
 import { OAuthCallbackPage } from '@/pages/oauth-callback';
 import { PrivacyPage } from '@/pages/privacy';
-import { RecordsPage } from '@/pages/records';
+import { RecordDetailPage, RecordsPage } from '@/pages/records';
 import { SettingsPage } from '@/pages/settings';
 import { SignupPage } from '@/pages/signup';
 import { StatsPage } from '@/pages/stats';
@@ -57,6 +57,7 @@ export const router = createBrowserRouter([
               { path: 'focus', element: <FocusPage /> },
               { path: 'focus/:sessionId/result', element: <FocusResultPage /> },
               { path: 'records', element: <RecordsPage /> },
+              { path: 'records/:sessionId', element: <RecordDetailPage /> },
               { path: 'stats', element: <StatsPage /> },
               { path: 'notifications', element: <NotificationsPage /> },
               { path: 'settings', element: <Navigate to="/settings/profile" replace /> },

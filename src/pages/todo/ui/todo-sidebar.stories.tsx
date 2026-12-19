@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { fn } from 'storybook/test';
 
-import { TodoSidebar, type TodoView } from './todo-sidebar';
+import { TodoView } from '../model/todo-view';
+import { TodoSidebar } from './todo-sidebar';
 
 const meta = {
   title: 'pages/todo/TodoSidebar',

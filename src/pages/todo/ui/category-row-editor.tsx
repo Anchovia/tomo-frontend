@@ -5,8 +5,11 @@ import { useForm } from 'react-hook-form';
 import { cn } from '@/shared/lib';
 import { IconButton, Input } from '@/shared/ui';
 
-import { getCategoryErrorMessage } from '../api/category-query';
-import { CategoryNameValues, createCategoryNameSchema } from '../model/category';
+import {
+  type CategoryNameValues,
+  createCategoryNameSchema,
+  getCategoryFailureMessage,
+} from '../model/category';
 
 export type CategoryRowEditorProps = {
   defaultName: string;
@@ -48,7 +51,7 @@ export function CategoryRowEditor({
     try {
       await onSave(name);
     } catch (error) {
-      setError('name', { message: getCategoryErrorMessage(error) });
+      setError('name', { message: getCategoryFailureMessage(error) });
     }
   });
 

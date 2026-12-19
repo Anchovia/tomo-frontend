@@ -11,6 +11,12 @@ export type Todo = {
   estimatedMinutes: number;
 };
 
+export const TODO_PRIORITY_TONE = {
+  HIGH: 'tomato',
+  MEDIUM: 'warning',
+  LOW: 'success',
+} as const satisfies Record<TodoPriority, string>;
+
 export type TodoDetail = Todo;
 
 export type TodoListParams = {
@@ -61,4 +67,17 @@ export function formatTodoReminderTime(reminderAt: string) {
 
 export function toTodoReminderAt(dueDate: string, time: string) {
   return `${dueDate}T${time}:00+09:00`;
+}
+
+const TODAY_KEY_FORMAT = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' });
+
+export function getTodayKey(now = new Date()) {
+  return TODAY_KEY_FORMAT.format(now);
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// 마감일이 오늘보다 며칠 지났는지
+export function getTodoOverdueDays(dueDate: string, today: string) {
+  return Math.max(0, Math.round((Date.parse(today) - Date.parse(dueDate)) / DAY_MS));
 }

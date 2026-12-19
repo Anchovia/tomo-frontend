@@ -1,7 +1,6 @@
 import { cn } from '@/shared/lib';
 import {
   Badge,
-  BadgeProps,
   Button,
   Checkbox,
   DropdownMenu,
@@ -16,21 +15,18 @@ import {
 import {
   formatTodoDueDate,
   formatTodoReminderTime,
+  getTodayKey,
   getTodoCategoryLabel,
+  getTodoOverdueDays,
   type Todo,
   TODO_PRIORITY_LABEL,
-  type TodoPriority,
+  TODO_PRIORITY_TONE,
 } from '../model/todo';
-
-const PRIORITY_TONE: Record<TodoPriority, NonNullable<BadgeProps['tone']>> = {
-  HIGH: 'tomato',
-  MEDIUM: 'warning',
-  LOW: 'success',
-};
 
 export type TodoItemProps = {
   todo: Todo;
   // 호출 즉시 status 바꿈
+  today?: string;
   onToggle: (done: boolean) => void;
   onOpen?: () => void;
   onFocusStart?: () => void;
@@ -43,6 +39,7 @@ const ABOVE_ROW = 'relative z-10';
 
 export function TodoItem({
   todo,
+  today = getTodayKey(),
   onToggle,
   onOpen,
   onFocusStart,
@@ -51,8 +48,9 @@ export function TodoItem({
   className,
 }: TodoItemProps) {
   const done = todo.completed;
+  const overdueDays = done ? 0 : getTodoOverdueDays(todo.dueDate, today);
   const canFocus = !done && Boolean(onFocusStart);
-  const hasMenu = Boolean(onEdit) || canFocus || Boolean(onDelete);
+  const hasMenu = Boolean(onEdit) || Boolean(onDelete);
 
   const titleClass = cn(
     'truncate text-left text-body text-text-primary',
@@ -95,12 +93,16 @@ export function TodoItem({
         )}
 
         <div className="flex min-w-0 items-center gap-8 text-caption whitespace-nowrap text-text-secondary">
-          <Badge tone={PRIORITY_TONE[todo.priority]}>
+          <Badge tone={TODO_PRIORITY_TONE[todo.priority]}>
             우선순위 {TODO_PRIORITY_LABEL[todo.priority]}
           </Badge>
           <Badge>{getTodoCategoryLabel(todo.name)}</Badge>
           <span>
-            {formatTodoDueDate(todo.dueDate)} 마감 · 예상 {todo.estimatedMinutes}분
+            <span className={cn(overdueDays > 0 && 'text-text-danger')}>
+              {formatTodoDueDate(todo.dueDate)} 마감
+              {overdueDays > 0 && ` · ${overdueDays}일 지남`}
+            </span>
+            {` · 예상 ${todo.estimatedMinutes}분`}
           </span>
           {todo.reminderAt && (
             <span className="flex items-center gap-2">
@@ -128,14 +130,9 @@ export function TodoItem({
                 수정하기
               </MenuItem>
             )}
-            {canFocus && (
-              <MenuItem icon="play" onSelect={onFocusStart}>
-                이 할 일로 집중 시작
-              </MenuItem>
-            )}
             {onDelete && (
               <>
-                {(onEdit || canFocus) && <MenuSeparator />}
+                {onEdit && <MenuSeparator />}
                 <MenuItem tone="danger" icon="trash" onSelect={onDelete}>
                   삭제하기
                 </MenuItem>

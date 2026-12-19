@@ -33,8 +33,8 @@ export function CategoryManagerDialog({
         <DialogHeader>
           <DialogTitle>카테고리 관리</DialogTitle>
           <DialogDescription>
-            To-do를 묶을 카테고리를 직접 만들어요. 카테고리를 지워도 To-do는 지워지지 않고 '카테고리
-            없음'으로 옮겨져요.
+            To-do를 묶을 카테고리를 직접 만들어요. 카테고리를 지워도 To-do는 지워지지 않고
+            '없음'으로 옮겨져요.
           </DialogDescription>
         </DialogHeader>
 

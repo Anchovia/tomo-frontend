@@ -53,7 +53,6 @@ export const PastDay: Story = {
     record: {
       ...baseRecord,
       startedAt: '2026-11-24T01:30:00Z',
-      endedAt: '2026-11-24T02:45:00Z',
       focusMinutes: 75,
       pomodoroCount: 3,
     },
@@ -69,7 +68,6 @@ export const LongTitle: Story = {
     record: {
       ...baseRecord,
       todo: {
-        id: 2,
         title: '아주 긴 할 일 제목이 들어가면 말줄임 처리가 되어야 해요 정말 길게 길게',
       },
     },

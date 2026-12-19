@@ -2,8 +2,10 @@ import {
   addDays,
   addMonths,
   DAYS_IN_WEEK,
+  getDaysInMonth,
   isSameDay,
   isSameMonth,
+  startOfDay,
   startOfMonth,
   startOfWeek,
   WEEKDAY_LABELS,
@@ -46,5 +48,23 @@ export function formatPeriodLabel(date: Date, unit: PeriodUnit, weekStartsOn: We
     }
     case 'month':
       return `${date.getFullYear()}년 ${date.getMonth() + 1}월`;
+  }
+}
+
+// 기간의 첫날과 마지막 날. 월은 달력 칸(앞뒤 달 날짜 포함)이 아니라 그 달 1일~말일이다
+export function getPeriodRange(date: Date, unit: PeriodUnit) {
+  switch (unit) {
+    case 'day': {
+      const start = startOfDay(date);
+      return { start, end: start };
+    }
+    case 'week': {
+      const start = startOfWeek(date);
+      return { start, end: addDays(start, DAYS_IN_WEEK - 1) };
+    }
+    case 'month': {
+      const start = startOfMonth(date);
+      return { start, end: addDays(start, getDaysInMonth(start) - 1) };
+    }
   }
 }

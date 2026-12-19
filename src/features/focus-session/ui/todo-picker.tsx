@@ -1,4 +1,4 @@
-import { getTodoCategoryLabel, type Todo } from '@/entities/todo';
+import { getTodayKey, getTodoCategoryLabel, type Todo } from '@/entities/todo';
 import { cn } from '@/shared/lib';
 import { Badge, DropdownMenu, DropdownMenuTrigger, Icon } from '@/shared/ui';
 
@@ -18,10 +18,7 @@ export function TodoPicker({
   loading,
 }: TodoPickerProps) {
   const due =
-    selected &&
-    (today.some((todo) => todo.todoId === selected.todoId)
-      ? '오늘'
-      : formatShortDate(selected.dueDate));
+    selected && (selected.dueDate === getTodayKey() ? '오늘' : formatShortDate(selected.dueDate));
 
   return (
     <DropdownMenu>

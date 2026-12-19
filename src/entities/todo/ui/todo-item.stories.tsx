@@ -22,6 +22,7 @@ const meta = {
   component: TodoItem,
   args: {
     todo: baseTodo,
+    today: '2026-11-24',
     onToggle: fn(),
     onOpen: fn(),
     onFocusStart: fn(),
@@ -162,5 +163,24 @@ export const Keyboard: Story = {
     await expect(canvas.getByRole('button', { name: '디자인 컨셉 정리' })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
     await expect(args.onOpen).toHaveBeenCalledOnce();
+  },
+};
+
+// 마감이 지난 To-do는 날짜 옆에 지난 일수를 빨간색으로 보여 준다
+export const Overdue: Story = {
+  args: { todo: { ...baseTodo, dueDate: '2026-11-22' } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const due = canvas.getByText('11월 22일 마감 · 2일 지남');
+    await expect(due).toHaveClass('text-text-danger');
+  },
+};
+
+// 완료한 To-do는 마감이 지나도 표시하지 않는다
+export const OverdueCompleted: Story = {
+  args: { todo: { ...baseTodo, dueDate: '2026-11-22', completed: true } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByText(/지남/)).not.toBeInTheDocument();
   },
 };

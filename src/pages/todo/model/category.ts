@@ -19,4 +19,8 @@ export function createCategoryNameSchema(existingNames: string[]) {
   });
 }
 
+export function getCategoryFailureMessage(error: unknown) {
+  return error instanceof Error ? error.message : '잠시 후 다시 시도해 주세요.';
+}
+
 export type CategoryNameValues = z.infer<ReturnType<typeof createCategoryNameSchema>>;

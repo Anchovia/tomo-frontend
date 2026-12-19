@@ -45,7 +45,7 @@ export function FocusResultView({ session }: FocusResultViewProps) {
         ...toReflectionRequest(values),
       });
     } catch (error) {
-      toast(getReflectionErrorMessage(error), { icon: 'info' });
+      if (!leavingRef.current) toast(getReflectionErrorMessage(error), { icon: 'info' });
       return;
     }
     if (leavingRef.current) return;

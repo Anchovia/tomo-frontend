@@ -9,7 +9,6 @@ import {
   startOfMonth,
   startOfWeek,
   WEEKDAY_LABELS,
-  type WeekStartsOn,
 } from './calendar-date';
 
 export type PeriodUnit = 'day' | 'week' | 'month';
@@ -26,23 +25,23 @@ export function shiftPeriod(date: Date, unit: PeriodUnit, amount: number) {
   }
 }
 
-export function isSamePeriod(a: Date, b: Date, unit: PeriodUnit, weekStartsOn: WeekStartsOn = 0) {
+export function isSamePeriod(a: Date, b: Date, unit: PeriodUnit) {
   switch (unit) {
     case 'day':
       return isSameDay(a, b);
     case 'week':
-      return isSameDay(startOfWeek(a, weekStartsOn), startOfWeek(b, weekStartsOn));
+      return isSameDay(startOfWeek(a), startOfWeek(b));
     case 'month':
       return isSameMonth(a, b);
   }
 }
 
-export function formatPeriodLabel(date: Date, unit: PeriodUnit, weekStartsOn: WeekStartsOn = 0) {
+export function formatPeriodLabel(date: Date, unit: PeriodUnit) {
   switch (unit) {
     case 'day':
       return `${date.getMonth() + 1}월 ${date.getDate()}일 (${WEEKDAY_LABELS[date.getDay()]})`;
     case 'week': {
-      const start = startOfWeek(date, weekStartsOn);
+      const start = startOfWeek(date);
       const end = addDays(start, DAYS_IN_WEEK - 1);
       return `${start.getMonth() + 1}월 ${start.getDate()}일 – ${end.getMonth() + 1}월 ${end.getDate()}일`;
     }

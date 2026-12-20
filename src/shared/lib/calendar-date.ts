@@ -21,10 +21,8 @@ export function addDays(date: Date, amount: number) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + amount);
 }
 
-export type WeekStartsOn = 0 | 1;
-
-export function startOfWeek(date: Date, weekStartsOn: WeekStartsOn = 0) {
-  return addDays(date, -((date.getDay() - weekStartsOn + DAYS_IN_WEEK) % DAYS_IN_WEEK));
+export function startOfWeek(date: Date) {
+  return addDays(date, -date.getDay());
 }
 
 export function addMonths(date: Date, amount: number) {

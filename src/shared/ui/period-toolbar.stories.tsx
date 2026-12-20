@@ -55,7 +55,6 @@ const meta = {
           '기록·통계·알림·캘린더에서 쓰는 기간 이동 툴바.',
           '- 이전·다음은 선택한 단위(일·주·월)만큼 이동한다.',
           '- 지금 기간에 오늘이 들어 있으면 "오늘" 버튼은 비활성이다.',
-          '- 주는 일요일부터 시작하고, `weekStartsOn={1}`이면 월요일부터 시작한다.',
           '- 기간 상태는 부모가 가진다(`unit`, `date` 제어 컴포넌트).',
         ].join('\n'),
       },
@@ -131,27 +130,5 @@ export const MonthEndStaysStable: Story = {
     await userEvent.click(canvas.getByRole('button', { name: '다음 달' }));
     await userEvent.click(canvas.getByRole('radio', { name: '일' }));
     await expect(canvas.getByRole('heading', { level: 2 })).toHaveTextContent('3월 1일 (월)');
-  },
-};
-
-/** 집중 기록처럼 주를 월요일부터 보는 화면 */
-export const WeekStartsOnMonday: Story = {
-  args: {
-    unit: 'week',
-    date: new Date(2026, 11, 13),
-    today: new Date(2026, 11, 13),
-    weekStartsOn: 1,
-  },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole('heading', { level: 2 })).toHaveTextContent(
-      '12월 7일 – 12월 13일',
-    );
-    await expect(canvas.getByRole('button', { name: '오늘' })).toBeDisabled();
-
-    await userEvent.click(canvas.getByRole('button', { name: '다음 주' }));
-    await expect(canvas.getByRole('heading', { level: 2 })).toHaveTextContent(
-      '12월 14일 – 12월 20일',
-    );
-    await expect(canvas.getByRole('button', { name: '오늘' })).toBeEnabled();
   },
 };

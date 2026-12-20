@@ -70,6 +70,29 @@ export const Empty: Story = {
   ),
 };
 
+export const Loading: Story = {
+  args: { status: 'loading' },
+  render: Empty.render,
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '알림' }));
+    await expect(await screen.findByRole('status', { name: '알림을 불러오는 중' })).toBeVisible();
+    await expect(screen.queryByText('새 알림이 없어요')).toBeNull();
+    await expect(screen.queryByRole('button', { name: '모두 읽음' })).toBeNull();
+  },
+};
+
+export const LoadFailed: Story = {
+  args: { status: 'error', onRetry: fn() },
+  render: Empty.render,
+  play: async ({ args, canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '알림' }));
+    await expect(await screen.findByText('알림을 불러오지 못했어요')).toBeVisible();
+    await expect(screen.queryByText('새 알림이 없어요')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: '다시 시도' }));
+    await expect(args.onRetry).toHaveBeenCalledOnce();
+  },
+};
+
 export const ReturnsFocusOnClose: Story = {
   render: Default.render,
   play: async ({ canvas }) => {

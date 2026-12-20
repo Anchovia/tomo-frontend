@@ -3,14 +3,16 @@ import { useLocation, useNavigate } from 'react-router';
 
 import {
   formatNotificationTime,
+  getNotificationPath,
   type Notification,
   NotificationItem,
+  NotificationPanelClose,
   notify,
   useLatestUnreadNotification,
   useNewNotification,
   useNotifications,
+  useOpenNotification,
   useReadAllNotifications,
-  useReadNotification,
 } from '@/entities/notification';
 import { type SocialProvider, useMyProfile } from '@/entities/user';
 import {
@@ -50,7 +52,7 @@ export function MemberHeader() {
   const { data: profile, isPending, isError } = useMyProfile();
   const recent = useNotifications({ page: 0, size: RECENT_NOTIFICATION_COUNT });
   const unread = useLatestUnreadNotification();
-  const readNotification = useReadNotification();
+  const openNotification = useOpenNotification();
   const readAllNotifications = useReadAllNotifications();
   const startFocusSession = useStartFocusSession();
   const activeFocusSession = useActiveFocusSession();
@@ -122,16 +124,29 @@ export function MemberHeader() {
         account={account}
         avatarSrc={profile?.profileImageUrl}
         hasUnread={!!unread.data && unread.data.totalElements > 0}
-        notifications={recent.data?.notification.map((item) => (
-          <NotificationItem
-            key={item.notificationId}
-            type={item.type === 'TODO' ? 'todo' : 'system'}
-            state={item.read ? 'read' : 'unread'}
-            message={item.body}
-            time={formatNotificationTime(item.createdAt)}
-            onClick={() => readNotification.mutate(item.notificationId, { onError: readFailed })}
-          />
-        ))}
+        // 이미 받은 목록이 있으면 다시 받다 실패해도 그 목록을 보여 준다.
+        notificationsStatus={recent.data ? 'ready' : recent.isError ? 'error' : 'loading'}
+        onRetryNotifications={() => void recent.refetch()}
+        notifications={recent.data?.notification.map((item) => {
+          const notificationItem = (
+            <NotificationItem
+              key={item.notificationId}
+              type={item.type === 'TODO' ? 'todo' : 'system'}
+              state={item.read ? 'read' : 'unread'}
+              message={item.body}
+              time={formatNotificationTime(item.createdAt)}
+              onClick={() => openNotification(item)}
+            />
+          );
+          // 다른 화면으로 옮겨 가는 알림은 패널을 닫는다.
+          return getNotificationPath(item) ? (
+            <NotificationPanelClose key={item.notificationId} asChild>
+              {notificationItem}
+            </NotificationPanelClose>
+          ) : (
+            notificationItem
+          );
+        })}
         onReadAll={() => readAllNotifications.mutate(undefined, { onError: readFailed })}
         onViewAll={() => navigate('/notifications')}
         onProfile={() => navigate('/settings/profile')}

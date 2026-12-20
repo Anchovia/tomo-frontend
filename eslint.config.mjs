@@ -21,6 +21,13 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    // 브라우저 푸시를 받는 서비스 워커. 번들을 거치지 않고 그대로 배포된다.
+    files: ['public/push-sw.js'],
+    languageOptions: {
+      globals: globals.serviceworker,
+    },
+  },
+  {
     plugins: {
       'simple-import-sort': simpleImportSort,
     },

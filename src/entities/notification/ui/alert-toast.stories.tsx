@@ -83,7 +83,8 @@ export const FocusSession: Story = {
   },
 };
 
-export const Stacked: Story = {
+// 알림이 여러 개 와도 최신 1개만 보인다.
+export const LatestOnly: Story = {
   render: () => (
     <div className="p-24">
       <AlertToaster />
@@ -99,7 +100,36 @@ export const Stacked: Story = {
   ),
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: '일정 알림 2개' }));
-    await waitFor(() => expect(screen.getAllByRole('status')).toHaveLength(2));
+    await waitFor(() =>
+      expect(screen.getByText('홈 화면 구성 다듬기 예정 시간이에요.')).toBeVisible(),
+    );
+    await waitFor(() =>
+      expect(screen.getByText('디자인 컨셉 정리 예정 시간이에요.')).not.toBeVisible(),
+    );
+  },
+};
+
+// 필수 시스템 알림은 서비스 알림 제목에 집중 시작 버튼이 없다.
+export const SystemNotice: Story = {
+  render: () => (
+    <div className="p-24">
+      <AlertToaster />
+      <Button
+        onClick={() =>
+          alertToast('11월 27일 02:00~04:00 서비스 점검이 있어요.', { important: true })
+        }
+      >
+        시스템 알림
+      </Button>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '시스템 알림' }));
+    // 앞 스토리의 알림창이 남아 있어도 이 스토리에서 띄운 알림창만 본다.
+    const message = await screen.findByText('11월 27일 02:00~04:00 서비스 점검이 있어요.');
+    const alert = message.closest<HTMLElement>('[role="alert"]');
+    await expect(alert).toHaveTextContent('서비스 알림 · 지금');
+    await expect(screen.queryByRole('button', { name: '바로 집중 시작' })).not.toBeInTheDocument();
   },
 };
 
@@ -111,7 +141,7 @@ export const DismissOnSessionChange: Story = {
   ),
   play: async () => {
     alertToast('디자인 컨셉 정리 예정 시간이에요.', { onStart });
-    alertToast('11월 27일 02:00~04:00 서비스 점검이 있어요.', { important: true, onStart });
+    alertToast('11월 27일 02:00~04:00 서비스 점검이 있어요.', { important: true });
     await screen.findByRole('alert');
 
     // 로그아웃·계정 전환 때 AppProviders가 부르는 것과 같다.

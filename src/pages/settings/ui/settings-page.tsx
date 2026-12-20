@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import { PolicyDocumentBody, PRIVACY_POLICY_DOCUMENT, TERMS_DOCUMENT } from '@/entities/policy';
 
 import { LogoutDialog } from './logout-dialog';
+import { NotificationSettingsSection } from './notification-settings-section';
 import { ProfileSection } from './profile-section';
 import { type SettingsSection, SettingsSidebar } from './settings-sidebar';
 import { WithdrawalSection } from './withdrawal-section';
@@ -14,7 +15,7 @@ export type SettingsPageProps = {
 
 const SECTION_TITLE = {
   PROFILE: '프로필',
-  NOTIFICATION: '알림 설정',
+  NOTIFICATION: '알림',
   WITHDRAWAL: '회원 탈퇴',
 } as const;
 
@@ -34,6 +35,7 @@ function SectionContent({ section }: SettingsPageProps) {
     <div className="flex flex-col gap-24">
       <h1 className="text-heading-1 text-text-primary">{SECTION_TITLE[section]}</h1>
       {section === 'PROFILE' && <ProfileSection />}
+      {section === 'NOTIFICATION' && <NotificationSettingsSection />}
       {section === 'WITHDRAWAL' && <WithdrawalSection />}
     </div>
   );

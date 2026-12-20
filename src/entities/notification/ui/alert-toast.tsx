@@ -1,13 +1,12 @@
 import { toast as sonnerToast } from 'sonner';
 
+import { cn } from '@/shared/lib';
 import { Button, Icon, IconButton } from '@/shared/ui';
 
 import { ALERT_TOASTER_ID } from './alert-toaster-id';
 
-export type AlertToastOptions = {
-  important?: boolean;
-  onStart: () => void;
-};
+// 필수 시스템 알림은 집중을 시작할 To-do가 없어서 "바로 집중 시작" 버튼을 두지 않는다.
+export type AlertToastOptions = { important: true } | { important?: false; onStart: () => void };
 
 // To-do 알림 시각에 오른쪽 위에 띄우는 알림창. 버튼을 누를 때까지 남아 있다.
 // 정책상 집중 세션 중에는 띄우지 않는다(호출부에서 막는다).
@@ -22,7 +21,10 @@ export function dismissAlertToasts() {
   openAlertToastIds.clear();
 }
 
-export function alertToast(message: string, { important = false, onStart }: AlertToastOptions) {
+export function alertToast(message: string, options: AlertToastOptions) {
+  // 최신 1개만 보여도 가려진 알림창은 남아 Tab으로 버튼에 갈 수 있으니 이전 것은 닫는다.
+  dismissAlertToasts();
+  const important = options.important === true;
   const id = sonnerToast.custom(
     (id) => (
       <div
@@ -30,11 +32,25 @@ export function alertToast(message: string, { important = false, onStart }: Aler
         className="flex w-full flex-col gap-16 rounded-lg border border-border-subtle bg-bg-card p-20 font-sans shadow-popover"
       >
         <div className="flex items-start gap-12">
-          <span className="flex size-40 shrink-0 items-center justify-center rounded-full bg-accent-tomato-soft text-accent-tomato">
-            <Icon name="bell" className="size-20" />
+          <span
+            className={cn(
+              'flex size-40 shrink-0 items-center justify-center rounded-full',
+              important
+                ? 'bg-bg-well text-text-secondary'
+                : 'bg-accent-tomato-soft text-accent-tomato',
+            )}
+          >
+            <Icon name={important ? 'info' : 'bell'} className="size-20" />
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <p className="text-caption-bold text-accent-tomato">일정 알림 · 지금</p>
+            <p
+              className={cn(
+                'text-caption-bold',
+                important ? 'text-text-secondary' : 'text-accent-tomato',
+              )}
+            >
+              {important ? '서비스 알림 · 지금' : '일정 알림 · 지금'}
+            </p>
             <p className="text-body-bold text-text-primary">{message}</p>
           </div>
           <IconButton icon="close" aria-label="닫기" onClick={() => sonnerToast.dismiss(id)} />
@@ -43,16 +59,18 @@ export function alertToast(message: string, { important = false, onStart }: Aler
           <Button variant="ghost" onClick={() => sonnerToast.dismiss(id)}>
             나중에
           </Button>
-          <Button
-            variant="primary"
-            icon="play"
-            onClick={() => {
-              onStart();
-              sonnerToast.dismiss(id);
-            }}
-          >
-            바로 집중 시작
-          </Button>
+          {!options.important && (
+            <Button
+              variant="primary"
+              icon="play"
+              onClick={() => {
+                options.onStart();
+                sonnerToast.dismiss(id);
+              }}
+            >
+              바로 집중 시작
+            </Button>
+          )}
         </div>
       </div>
     ),

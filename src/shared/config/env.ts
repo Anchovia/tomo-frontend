@@ -16,3 +16,13 @@ export const OAUTH_CLIENT_ID = {
   google: import.meta.env.VITE_GOOGLE_CLIENT_ID,
   kakao: import.meta.env.VITE_KAKAO_REST_API_KEY,
 } as const;
+
+// 브라우저 푸시(FCM)용 Firebase 웹 설정. 브라우저에 공개되는 값이라 VITE_로 둔다.
+// 없으면 푸시만 못 쓰고 나머지 화면은 그대로 쓸 수 있어야 하므로, 시작 시점이 아니라 푸시를 켤 때 확인한다.
+export const FIREBASE_WEB_CONFIG = {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  vapidKey: import.meta.env.VITE_FIREBASE_VAPID_KEY,
+} as const;

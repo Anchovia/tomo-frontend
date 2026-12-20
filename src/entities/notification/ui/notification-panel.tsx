@@ -2,18 +2,26 @@ import { Popover as PopoverPrimitive } from 'radix-ui';
 import { Children, type ComponentProps, useId } from 'react';
 
 import { cn } from '@/shared/lib';
-import { Icon } from '@/shared/ui';
+import { Button, Icon } from '@/shared/ui';
 
 export const NotificationPanel = PopoverPrimitive.Root;
 export const NotificationPanelTrigger = PopoverPrimitive.Trigger;
+// 알림을 눌러 다른 화면으로 옮겨 갈 때 패널을 닫는다.
+export const NotificationPanelClose = PopoverPrimitive.Close;
 
 export type NotificationPanelContentProps = ComponentProps<typeof PopoverPrimitive.Content> & {
+  /** 알림 목록을 처음 받는 중이면 loading, 받지 못했으면 error. 받은 뒤에는 ready다. */
+  status?: 'loading' | 'error' | 'ready';
+  /** error 상태의 다시 시도 버튼. 다시 받는 동안은 loading으로 바뀐다. */
+  onRetry?: () => void;
   onReadAll: () => void;
   onViewAll: () => void;
 };
 
 // 닫힐 때 포커스는 Radix Popover가 트리거(알림 버튼)로 되돌린다.
 export function NotificationPanelContent({
+  status = 'ready',
+  onRetry,
   onReadAll,
   onViewAll,
   align = 'end',
@@ -22,7 +30,8 @@ export function NotificationPanelContent({
   children,
   ...props
 }: NotificationPanelContentProps) {
-  const empty = Children.toArray(children).length === 0;
+  const empty = status === 'ready' && Children.toArray(children).length === 0;
+  const showReadAll = status === 'ready' && !empty;
   const titleId = useId();
 
   return (
@@ -41,7 +50,7 @@ export function NotificationPanelContent({
           <h2 id={titleId} className="flex-1 text-heading-3 text-text-primary">
             알림
           </h2>
-          {!empty && (
+          {showReadAll && (
             <button
               type="button"
               onClick={onReadAll}
@@ -51,7 +60,32 @@ export function NotificationPanelContent({
             </button>
           )}
         </div>
-        {empty ? (
+        {status === 'loading' ? (
+          <div role="status" aria-label="알림을 불러오는 중" className="flex flex-col">
+            <div aria-hidden className="flex flex-col motion-safe:animate-pulse">
+              {[0, 1, 2].map((row) => (
+                <div key={row} className="flex items-center gap-12 p-12">
+                  <div className="size-[36px] shrink-0 rounded-full bg-bg-well" />
+                  <div className="flex flex-1 flex-col gap-8">
+                    <div className="h-12 w-[220px] rounded-full bg-bg-well" />
+                    <div className="h-[10px] w-[56px] rounded-full bg-bg-well" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : status === 'error' ? (
+          <div className="flex flex-col items-center gap-8 px-16 py-32 text-center">
+            <span className="flex size-48 items-center justify-center rounded-full bg-bg-well text-text-secondary">
+              <Icon name="info" className="size-[22px]" />
+            </span>
+            <p className="text-body-bold text-text-primary">알림을 불러오지 못했어요</p>
+            <p className="text-caption text-text-secondary">잠시 후 다시 시도해 주세요.</p>
+            <Button icon="refresh" onClick={onRetry}>
+              다시 시도
+            </Button>
+          </div>
+        ) : empty ? (
           <div className="flex flex-col items-center gap-8 px-16 py-32 text-center">
             <span className="flex size-48 items-center justify-center rounded-full bg-bg-well text-text-secondary">
               <Icon name="bell" className="size-[22px]" />

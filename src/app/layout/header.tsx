@@ -4,6 +4,7 @@ import { Link, useLinkClickHandler } from 'react-router';
 import {
   NotificationPanel,
   NotificationPanelContent,
+  type NotificationPanelContentProps,
   NotificationPanelTrigger,
 } from '@/entities/notification';
 import { Avatar, Icon, IconButton, Logo, NavItem } from '@/shared/ui';
@@ -20,6 +21,8 @@ export type HeaderProps = Omit<ProfileMenuProps, 'trigger'> & {
   profileLoading?: boolean;
   hasUnread: boolean;
   notifications: ReactNode;
+  notificationsStatus?: NotificationPanelContentProps['status'];
+  onRetryNotifications?: () => void;
   onReadAll: () => void;
   onViewAll: () => void;
 };
@@ -31,6 +34,8 @@ export function Header({
   profileLoading = false,
   hasUnread,
   notifications,
+  notificationsStatus,
+  onRetryNotifications,
   onReadAll,
   onViewAll,
   ...profile
@@ -59,6 +64,8 @@ export function Header({
             </NotificationPanelTrigger>
             <NotificationPanelContent
               className="w-[400px]"
+              status={notificationsStatus}
+              onRetry={onRetryNotifications}
               onReadAll={onReadAll}
               onViewAll={onViewAll}
             >

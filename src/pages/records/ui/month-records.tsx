@@ -1,5 +1,6 @@
+import { useFocusStatistics } from '@/entities/stats';
+
 import { useAllFocusSessions } from '../api/all-focus-sessions-query';
-import { useFocusStatistics } from '../api/focus-statistics-query';
 import {
   formatWeekTitle,
   groupByWeek,

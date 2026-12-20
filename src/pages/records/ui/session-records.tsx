@@ -1,10 +1,10 @@
 import { useNavigate, useSearchParams } from 'react-router';
 
 import { RecordListItem, toFocusRecordSummary, useFocusSessionList } from '@/entities/record';
+import { useFocusStatistics } from '@/entities/stats';
 import { toDateKey } from '@/shared/lib';
 import { Button, toast } from '@/shared/ui';
 
-import { useFocusStatistics } from '../api/focus-statistics-query';
 import {
   formatDayTitle,
   groupByDay,

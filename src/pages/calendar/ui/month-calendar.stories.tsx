@@ -3,11 +3,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent } from 'storybook/test';
 
-import { toDateKey } from '@/shared/lib';
-import { CalendarGrid } from '@/shared/ui';
-
 import type { CalendarEventItem } from '../model/calendar-event';
-import { DayCell } from './day-cell';
+import { MonthCalendar } from './month-calendar';
 
 const EVENTS_BY_DATE: Record<string, CalendarEventItem[]> = {
   '2026-12-03': [{ id: 'a', title: '컴포넌트 상태 정리', status: 'done' }],
@@ -33,47 +30,23 @@ const EVENTS_BY_DATE: Record<string, CalendarEventItem[]> = {
   '2026-12-30': [{ id: 'o', title: '컴포넌트 문서 정리', status: 'open' }],
 };
 
-interface MonthCalendarStoryArgs {
-  initialMonth: Date;
-  today: Date;
-  onEventClick: (eventId: string) => void;
-  onMoreClick: (date: Date) => void;
-}
-
-function MonthCalendarPreview({
-  initialMonth,
-  today,
-  onEventClick,
-  onMoreClick,
-}: MonthCalendarStoryArgs) {
-  return (
-    <CalendarGrid
-      month={initialMonth}
-      today={today}
-      className="w-[882px]" // 스토리 전용: 126 × 7
-      renderCell={({ date, state }) => (
-        <DayCell
-          date={date}
-          state={state}
-          events={EVENTS_BY_DATE[toDateKey(date)]}
-          onEventClick={onEventClick}
-          onMoreClick={onMoreClick}
-        />
-      )}
-    />
-  );
-}
-
 const meta = {
-  title: 'Calendar/MonthCalendar',
-  component: MonthCalendarPreview,
+  title: 'pages/calendar/MonthCalendar',
+  component: MonthCalendar,
   args: {
-    initialMonth: new Date(2026, 11, 1),
-    today: new Date(2026, 11, 12),
+    month: new Date(2026, 11, 1),
+    eventsByDate: new Map(Object.entries(EVENTS_BY_DATE)),
     onEventClick: fn(),
-    onMoreClick: fn(),
+    onDateClick: fn(),
   },
-} satisfies Meta<typeof MonthCalendarPreview>;
+  decorators: [
+    (Story) => (
+      <div className="w-[882px]">
+        <Story />
+      </div>
+    ),
+  ],
+} satisfies Meta<typeof MonthCalendar>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -83,7 +56,7 @@ export const Playground: Story = {};
 
 /** 2026년 5월: 6주 — 레이아웃이 깨지지 않는지 확인 */
 export const SixWeekMonth: Story = {
-  args: { initialMonth: new Date(2026, 4, 1) },
+  args: { month: new Date(2026, 4, 1) },
 };
 
 /** 일정 칩에 포커스가 있어도 방향키로 날짜를 옮긴다 */

@@ -1,11 +1,5 @@
 import z from 'zod';
 
-export type Category = {
-  categoryId: number;
-  name: string;
-  todoCount: number;
-};
-
 export const CATEGORY_NAME_MAX_LENGTH = 100;
 
 export function createCategoryNameSchema(existingNames: string[]) {

@@ -6,15 +6,16 @@ import {
   getTodoErrorMessage,
   type Todo,
   useAllTodos,
+  useCategories,
   useCreateTodo,
   useDeleteTodo,
   useToggleTodoCompletion,
   useUpdateTodo,
 } from '@/entities/todo';
+import { TodoDeleteDialog, TodoFormDialog, TodoFormValues, toTodoBody } from '@/features/todo-form';
 import { Button, EmptyState, toast } from '@/shared/ui';
 
-import { getCategoryErrorMessage, useCategories } from '../api/category-query';
-import { type TodoFormValues, toTodoBody } from '../model/todo-form';
+import { getCategoryErrorMessage } from '../api/category-query';
 import { buildTodoSections, buildTodoSubtitle } from '../model/todo-section';
 import {
   getTodoViewTitle,
@@ -24,8 +25,6 @@ import {
   toTodoListParams,
   toTodoSearch,
 } from '../model/todo-view';
-import { TodoDeleteDialog } from './todo-delete-dialog';
-import { TodoFormDialog } from './todo-form-dialog';
 import { TodoListSection } from './todo-list-section';
 import { TodoListSkeleton } from './todo-list-skeleton';
 import { TodoSortMenu } from './todo-sort-menu';

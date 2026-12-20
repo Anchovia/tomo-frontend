@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Outlet, useNavigate, useSearchParams } from 'react-router';
+import { Outlet, useLocation, useMatch, useNavigate, useSearchParams } from 'react-router';
 
-import { useTodos } from '@/entities/todo';
+import { Category, useCategories, useTodos } from '@/entities/todo';
 
 import {
   getCategoryErrorMessage,
-  useCategories,
   useCreateCategory,
   useDeleteCategory,
   useRenameCategory,
 } from '../api/category-query';
-import type { Category } from '../model/category';
 import {
+  isFromCalendar,
   parseTodoSort,
   parseTodoView,
   type TodoListView as TodoListViewType,
@@ -23,9 +22,13 @@ import { TodoSidebar } from './todo-sidebar';
 
 export function TodoPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const view = parseTodoView(searchParams);
   const sort = parseTodoSort(searchParams);
+  const isCalendar = useMatch('/calendar') !== null;
+  const sidebarView: TodoView =
+    isCalendar || isFromCalendar(location.state) ? { type: 'CALENDAR' } : view;
 
   const todayCount = useTodos({ status: 'TODAY', size: 1 }).data?.totalElements;
   const expectedCount = useTodos({ status: 'EXPECTED', size: 1 }).data?.totalElements;
@@ -38,6 +41,7 @@ export function TodoPage() {
   const [categoryManagerOpen, setCategoryManagerOpen] = useState(false);
 
   const categoryMissing =
+    !isCalendar &&
     view.type === 'CATEGORY' &&
     categoriesQuery.isSuccess &&
     !categories.some((category) => category.categoryId === view.categoryId);
@@ -84,7 +88,7 @@ export function TodoPage() {
   return (
     <div className="mx-auto grid w-full max-w-content grid-cols-[232px_1fr] items-start gap-32 py-48">
       <TodoSidebar
-        view={view}
+        view={sidebarView}
         counts={{ today: todayCount, expected: expectedCount, all: allCount }}
         categories={categories}
         onViewChange={handleViewChange}

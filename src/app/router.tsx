@@ -62,7 +62,11 @@ export const router = createBrowserRouter([
                   { path: ':todoId', element: <TodoDetailView /> },
                 ],
               },
-              { path: 'calendar', element: <CalendarPage /> },
+              {
+                path: 'calendar',
+                element: <TodoPage />,
+                children: [{ index: true, element: <CalendarPage /> }],
+              },
               { path: 'focus', element: <FocusPage /> },
               { path: 'focus/:sessionId/result', element: <FocusResultPage /> },
               { path: 'records', element: <RecordsPage /> },

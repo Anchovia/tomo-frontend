@@ -8,13 +8,14 @@ import {
   IconButton,
 } from '@/shared/ui';
 
-import { type TodoFormValues, toTodoFormValues } from '../model/todo-form';
+import { EMPTY_TODO_FORM, type TodoFormValues, toTodoFormValues } from '../model/todo-form';
 import { TodoForm } from './todo-form';
 
 export type TodoFormDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   todo?: TodoDetail | null;
+  defaultDueDate?: string;
   categories: { categoryId: number; name: string }[];
   categoriesLoaded: boolean;
   onSubmit: (values: TodoFormValues) => Promise<void> | void;
@@ -24,11 +25,15 @@ export function TodoFormDialog({
   open,
   onOpenChange,
   todo,
+  defaultDueDate,
   categories,
   categoriesLoaded,
   onSubmit,
 }: TodoFormDialogProps) {
   const mode = todo ? 'edit' : 'create';
+
+  const createValues = defaultDueDate ? { ...EMPTY_TODO_FORM, dueDate: defaultDueDate } : undefined;
+  const defaultValues = todo ? toTodoFormValues(todo) : createValues;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -47,7 +52,7 @@ export function TodoFormDialog({
           mode={mode}
           categories={categories}
           categoriesLoaded={categoriesLoaded}
-          defaultValues={todo ? toTodoFormValues(todo) : undefined}
+          defaultValues={defaultValues}
           onCancel={() => onOpenChange(false)}
           onSubmit={async (values) => {
             try {

@@ -1,6 +1,5 @@
-import type { TodoListParams } from '@/entities/todo';
-
-import type { Category } from './category';
+import type { Category, TodoListParams } from '@/entities/todo';
+import { readBackTo } from '@/shared/lib';
 
 export type TodoView =
   | { type: 'TODAY' | 'EXPECTED' | 'ALL' }
@@ -58,4 +57,11 @@ export function getTodoViewTitle(
     return categories.find((category) => category.categoryId === view.categoryId)?.name ?? '';
   }
   return TODO_VIEW_LABEL[view.type];
+}
+
+// 캘린더에서 일정을 눌러 상세로 왔는지 확인한다.
+// 사이드바 선택과 뒤로 가기 대상을 캘린더로 맞춘다.
+export function isFromCalendar(state: unknown) {
+  const backTo = readBackTo(state);
+  return backTo !== undefined && backTo.startsWith('/calendar');
 }

@@ -1,24 +1,23 @@
 import { useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 
 import {
   getTodoErrorMessage,
+  useCategories,
   useDeleteTodo,
   useTodo,
   useToggleTodoCompletion,
   useUpdateTodo,
 } from '@/entities/todo';
+import { TodoDeleteDialog, TodoFormDialog, TodoFormValues, toTodoBody } from '@/features/todo-form';
 import { isApiError } from '@/shared/api';
+import { readBackTo } from '@/shared/lib';
 import { Button, EmptyState, toast } from '@/shared/ui';
 
-import { useCategories } from '../api/category-query';
-import { type TodoFormValues, toTodoBody } from '../model/todo-form';
-import { getTodoViewTitle, parseTodoView } from '../model/todo-view';
-import { TodoDeleteDialog } from './todo-delete-dialog';
+import { getTodoViewTitle, isFromCalendar, parseTodoView } from '../model/todo-view';
 import { TodoDetailCard } from './todo-detail-card';
 import { TodoDetailSkeleton } from './todo-detail-skeleton';
 import { TodoFocusRecords } from './todo-focus-records';
-import { TodoFormDialog } from './todo-form-dialog';
 
 function parseTodoId(value: string | undefined) {
   const id = Number(value);
@@ -27,6 +26,8 @@ function parseTodoId(value: string | undefined) {
 
 export function TodoDetailView() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const backTo = readBackTo(location.state);
   const params = useParams();
   const [searchParams] = useSearchParams();
   const view = parseTodoView(searchParams);
@@ -42,7 +43,8 @@ export function TodoDetailView() {
   const todoQuery = useTodo(todoId);
 
   const goBack = () => {
-    navigate({ pathname: '/todo', search: searchParams.toString() });
+    if (backTo) navigate(-1);
+    else navigate({ pathname: '/todo', search: searchParams.toString() });
   };
 
   const handleToggle = (completed: boolean) => {
@@ -110,7 +112,7 @@ export function TodoDetailView() {
   return (
     <div className="flex min-w-0 flex-col gap-24">
       <Button variant="ghost" icon="chevron-left" onClick={goBack} className="self-start">
-        {getTodoViewTitle(view, categories)}
+        {isFromCalendar(location.state) ? '캘린더' : getTodoViewTitle(view, categories)}
       </Button>
 
       {renderDetail()}

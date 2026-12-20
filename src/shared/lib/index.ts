@@ -1,3 +1,5 @@
+export type { BackToState } from './back-to';
+export { readBackTo } from './back-to';
 export {
   addDays,
   addMonths,

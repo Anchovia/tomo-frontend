@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, fn, screen, userEvent, within } from 'storybook/test';
 
-import type { Category } from '../model/category';
+import { Category } from '@/entities/todo';
+
 import { CategoryManagerDialog } from './category-manager-dialog';
 
 const categories: Category[] = [

@@ -8,7 +8,7 @@ import {
 
 import { apiClient, isApiError, useAuthSession } from '@/shared/api';
 
-import type { TodoDetail, TodoListPage, TodoListParams } from '../model/todo';
+import type { Todo, TodoDetail, TodoListPage, TodoListParams } from '../model/todo';
 
 export const todoQueryKeys = {
   all: ['todos'] as const,
@@ -44,13 +44,14 @@ const retry = (failureCount: number, error: unknown) =>
   !(isApiError(error) && error.status >= 400 && error.status < 500) && failureCount < 3;
 
 async function getAllTodos(params: TodoListParams): Promise<TodoListPage> {
-  const todo: TodoListPage['todo'] = [];
+  const todoById = new Map<number, Todo>();
   for (let page = 0; ; page += 1) {
     const response = await apiClient.get<TodoListPage>('/todos', { params: { ...params, page } });
-    todo.push(...response.data.todo);
+
+    for (const todo of response.data.todo) todoById.set(todo.todoId, todo);
     const { size, totalElements } = response.data;
     if (response.data.todo.length === 0 || (page + 1) * size >= totalElements) {
-      return { ...response.data, todo };
+      return { ...response.data, todo: [...todoById.values()] };
     }
   }
 }

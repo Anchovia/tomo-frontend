@@ -24,7 +24,7 @@ const editingTodo: TodoDetail = {
 };
 
 const meta = {
-  title: 'pages/todo/TodoFormDialog',
+  title: 'Features/TodoForm/TodoFormDialog',
   component: TodoFormDialog,
   args: {
     open: true,

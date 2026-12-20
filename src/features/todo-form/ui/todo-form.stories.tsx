@@ -11,7 +11,7 @@ const categories = [
 ];
 
 const meta = {
-  title: 'pages/todo/TodoForm',
+  title: 'Features/TodoForm/TodoForm',
   component: TodoForm,
   args: {
     mode: 'create',

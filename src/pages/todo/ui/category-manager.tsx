@@ -2,11 +2,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useId, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
+import { Category } from '@/entities/todo';
 import { cn } from '@/shared/lib';
 import { Button, ConfirmDialog, Input } from '@/shared/ui';
 
 import {
-  type Category,
   CATEGORY_NAME_MAX_LENGTH,
   type CategoryNameValues,
   createCategoryNameSchema,

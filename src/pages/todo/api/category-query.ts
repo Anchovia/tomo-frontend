@@ -1,27 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { categoryQueryKeys, todoQueryKeys } from '@/entities/todo';
-import { apiClient, isApiError, useAuthSession } from '@/shared/api';
+import { apiClient, isApiError } from '@/shared/api';
 
-import { type Category, CATEGORY_NAME_MAX_LENGTH } from '../model/category';
-
-async function getCategories() {
-  const response = await apiClient.get<{ category: Category[] }>('/category');
-  return response.data.category;
-}
-
-const retry = (failureCount: number, error: unknown) =>
-  !(isApiError(error) && error.status >= 400 && error.status < 500) && failureCount < 3;
-
-export function useCategories() {
-  const authenticated = useAuthSession((state) => state.status === 'authenticated');
-  return useQuery({
-    queryKey: categoryQueryKeys.all,
-    queryFn: getCategories,
-    enabled: authenticated,
-    retry,
-  });
-}
+import { CATEGORY_NAME_MAX_LENGTH } from '../model/category';
 
 export function useCreateCategory() {
   const queryClient = useQueryClient();

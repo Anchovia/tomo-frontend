@@ -21,3 +21,7 @@ export function useFocusSessionDetail(sessionId: string | null) {
     retry: (count, error) => !(isApiError(error) && error.status < 500) && count < 3,
   });
 }
+
+export function isFocusSessionNotFound(error: unknown) {
+  return isApiError(error) && [400, 403, 404].includes(error.status);
+}

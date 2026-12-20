@@ -57,3 +57,20 @@ export const Edit: Story = {
     );
   },
 };
+
+export const Saving: Story = {
+  args: {
+    mode: 'edit',
+    defaultValues: { focusScore: '3', distractions: [], otherDistraction: '', comment: '' },
+    onSubmit: fn(() => new Promise<void>(() => {})),
+  },
+  play: async ({ canvas, args }) => {
+    const save = canvas.getByRole('button', { name: '저장' });
+    await userEvent.click(save);
+    await expect(save).toHaveAttribute('aria-disabled', 'true');
+    await expect(save).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.type(canvas.getByRole('textbox', { name: '한 줄 회고' }), '{Enter}');
+    await expect(args.onSubmit).toHaveBeenCalledTimes(1);
+  },
+};

@@ -33,7 +33,7 @@ function useInvalidateRecords() {
   return {
     onSettled: () =>
       Promise.all([
-        queryClient.invalidateQueries({ queryKey: focusSessionQueryKeys.lists() }),
+        queryClient.invalidateQueries({ queryKey: focusSessionQueryKeys.all }),
         queryClient.invalidateQueries({ queryKey: focusReflectionQueryKey }),
       ]),
   };

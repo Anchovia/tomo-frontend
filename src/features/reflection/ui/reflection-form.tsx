@@ -18,12 +18,7 @@ export type ReflectionFormProps = {
   onCancel: () => void;
 };
 
-export function ReflectionForm({
-  mode,
-  defaultValues = EMPTY_REFLECTION_FORM,
-  onSubmit,
-  onCancel,
-}: ReflectionFormProps) {
+export function ReflectionForm({ mode, defaultValues, onSubmit, onCancel }: ReflectionFormProps) {
   const id = useId();
   const {
     register,
@@ -32,7 +27,7 @@ export function ReflectionForm({
     formState: { errors, isSubmitting },
   } = useForm<ReflectionFormValues>({
     resolver: zodResolver(reflectionFormSchema),
-    defaultValues,
+    defaultValues: defaultValues ?? EMPTY_REFLECTION_FORM,
   });
   const distractions = useWatch({ control, name: 'distractions' });
 
@@ -96,23 +91,30 @@ export function ReflectionForm({
           )}
         />
         {distractions.includes('기타') && (
-          <Input aria-label="기타 방해요소" {...register('otherDistraction')} />
+          <Input aria-label="기타 방해요소" maxLength={500} {...register('otherDistraction')} />
         )}
       </div>
 
       <Input
         label="한 줄 회고"
         helper={
-          mode === 'edit' ? '집중 기록(시간)은 고칠 수 없고, 회고만 고칠 수 있어요.' : undefined
+          mode === 'edit' && defaultValues
+            ? '집중 기록(시간)은 고칠 수 없고, 회고만 고칠 수 있어요.'
+            : undefined
         }
+        maxLength={500}
         {...register('comment')}
       />
 
       <div className="flex justify-end gap-8">
-        <Button variant={mode === 'create' ? 'ghost' : 'secondary'} onClick={onCancel}>
+        <Button
+          variant={mode === 'create' ? 'ghost' : 'secondary'}
+          aria-disabled={mode === 'create' && isSubmitting}
+          onClick={onCancel}
+        >
           {mode === 'create' ? '건너뛰기' : '취소'}
         </Button>
-        <Button type="submit" variant="primary" disabled={isSubmitting}>
+        <Button type="submit" variant="primary" aria-disabled={isSubmitting}>
           {mode === 'create' ? '회고 저장' : '저장'}
         </Button>
       </div>

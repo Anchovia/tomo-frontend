@@ -4,13 +4,14 @@ import { Badge, Icon } from '@/shared/ui';
 import {
   FOCUS_RECORD_RESULT_LABEL,
   FocusRecord,
+  FocusRecordSummary,
   formatFocusMinutes,
   formatTimeRange,
   NO_TODO_TITLE,
 } from '../model/record';
 
 export type RecordListItemProps = {
-  record: FocusRecord;
+  record: FocusRecordSummary & Pick<FocusRecord, 'endedAt' | 'reflection'>;
   onOpen: () => void;
   className?: string;
 };
@@ -43,7 +44,12 @@ export function RecordListItem({ record, onOpen, className }: RecordListItemProp
         >
           {title}
         </button>
-        <p className="truncate text-caption text-text-secondary">
+        <p
+          className={cn(
+            'truncate text-caption',
+            record.reflection === null ? 'text-text-muted' : 'text-text-secondary',
+          )}
+        >
           {record.reflection ?? '회고 없음'}
         </p>
       </div>

@@ -21,7 +21,7 @@ export function Stat({ label, value, caption, progress, className, ...props }: S
       <p id={labelId} className="text-label text-text-secondary">
         {label}
       </p>
-      <p className="text-heading-1 whitespace-nowrap text-text-primary">{value ?? '–'}</p>
+      <p className="text-heading-1 break-keep text-text-primary">{value ?? '–'}</p>
       {percent !== undefined && (
         <div
           role="progressbar"

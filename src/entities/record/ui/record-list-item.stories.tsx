@@ -55,7 +55,6 @@ export const LongText: Story = {
       ...baseRecord,
       focusMinutes: 135,
       todo: {
-        id: 2,
         title: '아주 긴 할 일 제목이 들어가면 말줄임 처리가 되어야 해요 정말 길게 길게 길게',
       },
       reflection:

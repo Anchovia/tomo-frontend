@@ -88,3 +88,18 @@ export const NoGoal: Story = {
     caption: '오늘 마감인 To-do가 없어요',
   },
 };
+
+export const LongValueInNarrowColumn: Story = {
+  args: { label: '순공시간', value: '1시간 40분', caption: undefined },
+  decorators: [
+    (Story) => (
+      <div className="w-[136px]">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const value = within(canvasElement).getByText('1시간 40분');
+    await expect(value.offsetWidth).toBeLessThanOrEqual(136);
+  },
+};

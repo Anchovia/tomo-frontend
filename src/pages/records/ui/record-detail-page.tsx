@@ -1,4 +1,4 @@
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 
 import { isFocusSessionNotFound, useFocusSessionDetail } from '@/entities/record';
 import { Button, EmptyState } from '@/shared/ui';
@@ -8,11 +8,15 @@ import { RecordDetailView } from './record-detail-view';
 
 export function RecordDetailPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { sessionId } = useParams();
   const [searchParams] = useSearchParams();
   const sessionQuery = useFocusSessionDetail(sessionId ?? null);
 
-  const goBack = () => navigate({ pathname: '/records', search: searchParams.toString() });
+  const goBack = () =>
+    location.state?.fromList
+      ? navigate(-1)
+      : navigate({ pathname: '/records', search: searchParams.toString() });
 
   const renderDetail = () => {
     if (sessionQuery.isError) {

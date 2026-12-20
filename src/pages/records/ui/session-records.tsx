@@ -87,10 +87,13 @@ export function SessionRecords({ unit, date }: SessionRecordsProps) {
                       session.recordId === null ? null : (session.reflection ?? '한 줄 회고 없음'),
                   }}
                   onOpen={() =>
-                    navigate({
-                      pathname: `/records/${session.sessionId}`,
-                      search: searchParams.toString(),
-                    })
+                    navigate(
+                      {
+                        pathname: `/records/${session.sessionId}`,
+                        search: searchParams.toString(),
+                      },
+                      { state: { fromList: true } },
+                    )
                   }
                 />
               </li>

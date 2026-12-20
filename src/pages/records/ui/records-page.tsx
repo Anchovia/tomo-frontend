@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router';
 import { type PeriodUnit, toDateKey } from '@/shared/lib';
 import { PeriodToolbar } from '@/shared/ui';
 
-import { parseRecordPeriod, RECORD_WEEK_STARTS_ON } from '../model/record-period';
+import { parseRecordPeriod } from '../model/record-period';
 import { MonthRecords } from './month-records';
 import { SessionRecords } from './session-records';
 
@@ -23,7 +23,6 @@ export function RecordsPage() {
         date={date}
         onUnitChange={(next) => changePeriod(next, toDateKey(date))}
         onDateChange={(next) => changePeriod(unit, toDateKey(next))}
-        weekStartsOn={RECORD_WEEK_STARTS_ON}
       />
       {unit === 'month' ? (
         <MonthRecords month={date} onOpenDay={(dateKey) => changePeriod('day', dateKey)} />

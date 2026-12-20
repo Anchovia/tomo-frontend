@@ -19,8 +19,6 @@ import {
   toDateKey,
 } from '@/shared/lib';
 
-export const RECORD_WEEK_STARTS_ON = 1;
-
 export type RecordDaySummary = {
   // 로컬 날짜 YYYY-MM-DD
   date: string;
@@ -109,7 +107,7 @@ export function groupByWeek(
 ) {
   const weeks: RecordWeekGroup[] = [];
   for (const { date, sessions: daySessions } of groupByDay(sessions)) {
-    const start = startOfWeek(date, RECORD_WEEK_STARTS_ON);
+    const start = startOfWeek(date);
     const focusSeconds = dailySeconds[toDateKey(date)];
     const day: RecordDaySummary = {
       date: toDateKey(date),
@@ -138,5 +136,5 @@ export function formatWeekTitle(start: Date, month: Date, today: Date) {
   const range = isSameDay(from, to)
     ? `${from.getMonth() + 1}월 ${from.getDate()}일`
     : `${from.getMonth() + 1}월 ${from.getDate()}일 – ${to.getDate()}일`;
-  return isSameDay(start, startOfWeek(today, RECORD_WEEK_STARTS_ON)) ? `이번 주 · ${range}` : range;
+  return isSameDay(start, startOfWeek(today)) ? `이번 주 · ${range}` : range;
 }

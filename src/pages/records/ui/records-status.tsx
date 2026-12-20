@@ -3,8 +3,6 @@ import { useNavigate } from 'react-router';
 import { isSamePeriod, type PeriodUnit } from '@/shared/lib';
 import { Button, Card, EmptyState } from '@/shared/ui';
 
-import { RECORD_WEEK_STARTS_ON } from '../model/record-period';
-
 const CURRENT_EMPTY_TITLE: Record<PeriodUnit, string> = {
   day: '오늘은 아직 집중 기록이 없어요',
   week: '이번 주에는 아직 집중 기록이 없어요',
@@ -18,7 +16,7 @@ type RecordsEmptyProps = {
 
 export function RecordsEmpty({ unit, date }: RecordsEmptyProps) {
   const navigate = useNavigate();
-  const current = isSamePeriod(date, new Date(), unit, RECORD_WEEK_STARTS_ON);
+  const current = isSamePeriod(date, new Date(), unit);
 
   return (
     <Card className="py-24">

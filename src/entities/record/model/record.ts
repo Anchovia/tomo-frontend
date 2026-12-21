@@ -124,6 +124,13 @@ export function toFocusRecordSummary(item: FocusSessionListItem): FocusRecordSum
   };
 }
 
+// 중단한 세션은 뽀모도로 횟수에 넣지 않는다.
+export function countPomodoros(sessions: FocusSessionListItem[]) {
+  return sessions
+    .filter((session) => session.status === 'COMPLETED')
+    .reduce((sum, session) => sum + session.currentCount, 0);
+}
+
 export function toFocusSessionStats(session: FocusSessionDetail) {
   return [
     { label: '순공시간', value: formatFocusMinutes(session.totalFocusMinutes) },

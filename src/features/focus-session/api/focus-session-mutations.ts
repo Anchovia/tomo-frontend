@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { focusSessionQueryKeys } from '@/entities/record';
+import { focusStatisticsQueryKeys } from '@/entities/stats';
 import { apiClient } from '@/shared/api';
 
 import type {
@@ -72,7 +74,14 @@ export function useUpdateFocusSessionStatus() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: updateFocusSessionStatus,
-    onSuccess: (res) =>
+    onSuccess: (res) => {
+      if (res.status === 'STOPPED' || res.status === 'COMPLETED') {
+        // 끝난 세션이 통계·기록에 더해지므로 예전 값을 지운다.
+        // invalidate만 하면 홈·통계에 들어갈 때 새 값이 올 때까지 이전 값이 먼저 보인다.
+        // reset은 캐시를 비워 로딩부터 다시 그리고, 지금 열린 화면은 바로 다시 받는다.
+        void queryClient.resetQueries({ queryKey: focusStatisticsQueryKeys.all });
+        void queryClient.resetQueries({ queryKey: focusSessionQueryKeys.lists() });
+      }
       queryClient.setQueryData<ActiveFocusSessionResponse>(activeFocusSessionQueryKey, (prev) => {
         if (!prev?.session || prev.session.sessionId !== res.sessionId) return prev;
         if (res.status === 'STOPPED' || res.status === 'COMPLETED') return { session: null };
@@ -87,7 +96,8 @@ export function useUpdateFocusSessionStatus() {
             phaseEndsAt: res.phaseEndsAt,
           },
         };
-      }),
+      });
+    },
     ...useSyncActiveSession(),
   });
 }

@@ -1,4 +1,9 @@
-export { isFocusSessionNotFound, useFocusSessionDetail } from './api/focus-session-detail-query';
+export { useAllFocusSessions } from './api/all-focus-sessions-query';
+export {
+  isFocusSessionNotFound,
+  useFocusSessionDetail,
+  useFocusSessionDetails,
+} from './api/focus-session-detail-query';
 export { focusSessionQueryKeys, useFocusSessionList } from './api/focus-session-list-query';
 export type {
   FocusRecord,
@@ -11,6 +16,7 @@ export type {
   FocusSessionPeriod,
 } from './model/record';
 export {
+  countPomodoros,
   FOCUS_RECORD_RESULT_LABEL,
   formatClock,
   formatFocusMinutes,

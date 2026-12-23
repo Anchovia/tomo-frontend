@@ -99,7 +99,7 @@ function ProfileForm({ profile }: { profile: MyProfile }) {
         },
         onError: (error) => {
           const code = isApiError(error) ? error.code : null;
-          if (code === 'RESOURCE_CONFLICT') return setRejection({ nickname, reason: 'taken' });
+          if (code === 'DUPLICATE_NICKNAME') return setRejection({ nickname, reason: 'taken' });
           if (code === 'INVALID_REQUEST') return setRejection({ nickname, reason: 'forbidden' });
           toast('닉네임을 저장하지 못했어요. 잠시 후 다시 시도해 주세요', { icon: 'info' });
         },

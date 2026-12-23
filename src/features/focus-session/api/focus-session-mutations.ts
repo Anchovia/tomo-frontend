@@ -2,7 +2,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { focusSessionQueryKeys } from '@/entities/record';
 import { focusStatisticsQueryKeys } from '@/entities/stats';
-import { apiClient } from '@/shared/api';
+import { todoQueryKeys } from '@/entities/todo';
+import { apiClient, isApiError } from '@/shared/api';
 
 import type {
   ActiveFocusSessionResponse,
@@ -63,8 +64,19 @@ function useSyncActiveSession() {
 }
 
 export function useStartFocusSession() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: startFocusSession,
+    onError: (error, { todoId }) => {
+      if (
+        todoId &&
+        isApiError(error) &&
+        ['TODO_NOT_FOUND', 'TODO_ACCESS_FORBIDDEN'].includes(error.code)
+      ) {
+        void queryClient.resetQueries({ queryKey: todoQueryKeys.detail(todoId) });
+        void queryClient.invalidateQueries({ queryKey: todoQueryKeys.lists() });
+      }
+    },
     ...useSyncActiveSession(),
   });
 }

@@ -1,6 +1,7 @@
 import { Navigate, useNavigate, useParams } from 'react-router';
 
 import { isFocusSessionNotFound, useFocusSessionDetail } from '@/entities/record';
+import { isApiError } from '@/shared/api';
 import { Button, EmptyState } from '@/shared/ui';
 
 import { FocusResultSkeleton } from './focus-result-skeleton';
@@ -12,6 +13,18 @@ export function FocusResultPage() {
   const sessionQuery = useFocusSessionDetail(sessionId ?? null);
 
   const renderContent = () => {
+    if (
+      isApiError(sessionQuery.error) &&
+      sessionQuery.error.code === 'FOCUS_SESSION_RECORD_NOT_READY'
+    ) {
+      return (
+        <EmptyState
+          icon="clock"
+          title="아직 끝나지 않은 집중이에요"
+          action={<Button onClick={() => navigate('/focus')}>집중 화면으로 돌아가기</Button>}
+        />
+      );
+    }
     if (sessionQuery.isError) {
       return isFocusSessionNotFound(sessionQuery.error) ? (
         <EmptyState

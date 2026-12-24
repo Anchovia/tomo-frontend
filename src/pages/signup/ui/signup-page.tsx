@@ -81,6 +81,7 @@ export function SignupPage() {
   const navigate = useNavigate();
   const registerProfile = useRegisterProfile();
   const [nicknameInput, setNicknameInput] = useState('');
+  const [composing, setComposing] = useState(false);
   const [agreements, setAgreements] = useState(NO_AGREEMENTS);
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
   const [photoError, setPhotoError] = useState<ImageErrorCode>();
@@ -181,7 +182,9 @@ export function SignupPage() {
             // 다른 닉네임으로 바꾸면 가입 응답의 거부를 지운다. 돌아오면 다시 확인한 결과를 쓴다.
             if (rejected && normalizeNickname(next) !== rejected.nickname) setRejected(null);
           }}
-          status={nicknameField.status}
+          onCompositionStart={() => setComposing(true)}
+          onCompositionEnd={() => setComposing(false)}
+          status={composing && !nicknameValid ? 'default' : nicknameField.status}
           helper={nicknameField.helper}
           disabled={isSubmitting}
           autoComplete="nickname"

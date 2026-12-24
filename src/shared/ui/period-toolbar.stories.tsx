@@ -54,7 +54,7 @@ const meta = {
         component: [
           '기록·통계·알림·캘린더에서 쓰는 기간 이동 툴바.',
           '- 이전·다음은 선택한 단위(일·주·월)만큼 이동한다.',
-          '- 지금 기간에 오늘이 들어 있으면 "오늘" 버튼은 비활성이다.',
+          '- `maxDate`를 넘기면 그 날짜가 든 기간부터 "다음" 버튼은 비활성이다.',
           '- 기간 상태는 부모가 가진다(`unit`, `date` 제어 컴포넌트).',
         ].join('\n'),
       },
@@ -96,18 +96,30 @@ export const StepsByUnit: Story = {
   },
 };
 
-/** 오늘이 보이는 기간에서는 비활성, 벗어나면 활성 */
+/** 오늘을 보고 있으면 눌러도 그대로, 벗어나면 오늘로 이동 */
 export const TodayButton: Story = {
-  play: async ({ canvas }) => {
+  play: async ({ canvas, args }) => {
     const today = canvas.getByRole('button', { name: '오늘' });
-    await expect(today).toBeDisabled();
+    await userEvent.click(today);
+    await expect(args.onDateChange).not.toHaveBeenCalled();
 
     await userEvent.click(canvas.getByRole('button', { name: '이전 달' }));
-    await expect(today).toBeEnabled();
-
     await userEvent.click(today);
     await expect(canvas.getByRole('heading', { level: 2 })).toHaveTextContent('2026년 12월');
-    await expect(today).toBeDisabled();
+  },
+};
+
+export const MaxDate: Story = {
+  args: { maxDate: new Date(2026, 11, 12) },
+  play: async ({ canvas }) => {
+    const next = canvas.getByRole('button', { name: '다음 달' });
+    await expect(next).toBeDisabled();
+
+    await userEvent.click(canvas.getByRole('button', { name: '이전 달' }));
+    await expect(next).toBeEnabled();
+
+    await userEvent.click(next);
+    await expect(next).toBeDisabled();
   },
 };
 

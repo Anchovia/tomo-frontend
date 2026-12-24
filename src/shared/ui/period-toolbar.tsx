@@ -1,4 +1,12 @@
-import { cn, formatPeriodLabel, isSamePeriod, PeriodUnit, shiftPeriod } from '../lib';
+import {
+  cn,
+  formatPeriodLabel,
+  getPeriodRange,
+  isSameDay,
+  PeriodUnit,
+  shiftPeriod,
+  startOfDay,
+} from '../lib';
 import { Button } from './button';
 import { IconButton } from './icon-button';
 import { Segmented, SegmentedItem } from './segmented';
@@ -10,7 +18,7 @@ const UNIT_OPTIONS: { value: PeriodUnit; label: string }[] = [
 ];
 
 const STEP_LABEL: Record<PeriodUnit, { prev: string; next: string }> = {
-  day: { prev: '이전 일', next: '다음 일' },
+  day: { prev: '이전 날', next: '다음 날' },
   week: { prev: '이전 주', next: '다음 주' },
   month: { prev: '이전 달', next: '다음 달' },
 };
@@ -25,6 +33,7 @@ export interface PeriodToolbarProps {
   onUnitChange?: (unit: PeriodUnit) => void;
   onDateChange: (date: Date) => void;
   today?: Date;
+  maxDate?: Date;
   className?: string;
 }
 
@@ -34,9 +43,9 @@ export function PeriodToolbar({
   onUnitChange,
   onDateChange,
   today = new Date(),
+  maxDate,
   className,
 }: PeriodToolbarProps) {
-  const isCurrentPeriod = isSamePeriod(date, today, unit);
   const stepLabel = STEP_LABEL[unit];
 
   return (
@@ -63,7 +72,11 @@ export function PeriodToolbar({
         )}
 
         <div className="flex items-center gap-8">
-          <Button disabled={isCurrentPeriod} onClick={() => onDateChange(today)}>
+          <Button
+            onClick={() => {
+              if (!isSameDay(date, today)) onDateChange(today);
+            }}
+          >
             오늘
           </Button>
           <IconButton
@@ -76,6 +89,7 @@ export function PeriodToolbar({
             variant="secondary"
             icon="chevron-right"
             aria-label={stepLabel.next}
+            disabled={maxDate && getPeriodRange(date, unit).end >= startOfDay(maxDate)}
             onClick={() => onDateChange(shiftPeriod(date, unit, 1))}
           />
         </div>

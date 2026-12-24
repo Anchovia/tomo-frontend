@@ -23,6 +23,7 @@ export function RecordsPage() {
         date={date}
         onUnitChange={(next) => changePeriod(next, toDateKey(date))}
         onDateChange={(next) => changePeriod(unit, toDateKey(next))}
+        maxDate={new Date()}
       />
       {unit === 'month' ? (
         <MonthRecords month={date} onOpenDay={(dateKey) => changePeriod('day', dateKey)} />

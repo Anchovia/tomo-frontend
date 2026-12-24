@@ -42,7 +42,7 @@ export function PeriodToolbar({
   date,
   onUnitChange,
   onDateChange,
-  today = new Date(),
+  today,
   maxDate,
   className,
 }: PeriodToolbarProps) {
@@ -74,7 +74,8 @@ export function PeriodToolbar({
         <div className="flex items-center gap-8">
           <Button
             onClick={() => {
-              if (!isSameDay(date, today)) onDateChange(today);
+              const target = today ?? new Date();
+              if (!isSameDay(date, target)) onDateChange(target);
             }}
           >
             오늘

@@ -37,7 +37,8 @@ async function logout() {
  * 닉네임·프로필 사진 변경, 기본 이미지로 되돌리기.
  * 성공하면 GET /users/me를 다시 받아 헤더 등에 바로 반영한다.
  * - 400 INVALID_REQUEST: 닉네임 형식·금칙어 위반(가입 때의 INVALID_NICKNAME과 다르다)
- * - 409 RESOURCE_CONFLICT: 닉네임 중복 또는 동시 변경 충돌
+ * - 409 DUPLICATE_NICKNAME: 닉네임 중복
+ * - 409 CONCURRENT_REQUEST_CONFLICT: 동시 변경 충돌
  * - 400·413·415·500: 이미지 오류. `error.code`로 구분한다.
  */
 export function useUpdateProfile() {

@@ -146,8 +146,7 @@ export function SignupPage() {
           const code = isApiError(error) ? error.code : null;
           if (code === 'INVALID_SIGNUP_TOKEN') return goLoginExpired();
           // 닉네임이 이미 쓰이면 서버가 409로 답한다.
-          if (code === 'CONCURRENT_REQUEST_CONFLICT')
-            return setRejected({ nickname, status: 'taken' });
+          if (code === 'DUPLICATE_NICKNAME') return setRejected({ nickname, status: 'taken' });
           if (code === 'INVALID_NICKNAME') return setRejected({ nickname, status: 'forbidden' });
           if (code && IMAGE_ERROR_CODES.includes(code))
             return setPhotoError(code as ImageErrorCode);

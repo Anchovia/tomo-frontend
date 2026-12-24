@@ -7,12 +7,15 @@ import { OAuthCallbackError, type OAuthProvider, readOAuthCallback } from '../mo
 import type { WithdrawalFailure } from '../model/withdrawal';
 
 async function withdraw(provider: OAuthProvider, callbackParams: URLSearchParams) {
-  const { authorizationCode, codeVerifier } = readOAuthCallback(
+  const { authorizationCode, codeVerifier, redirectUri } = readOAuthCallback(
     provider,
     'withdrawal',
     callbackParams,
   );
-  const body = provider === 'google' ? { authorizationCode, codeVerifier } : { authorizationCode };
+  const body =
+    provider === 'google'
+      ? { authorizationCode, codeVerifier, redirectUri }
+      : { authorizationCode, redirectUri };
   try {
     await apiClient.post('/users/me/withdrawal', body);
   } catch (error) {

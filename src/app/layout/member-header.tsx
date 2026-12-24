@@ -85,7 +85,10 @@ export function MemberHeader() {
           toast(
             isApiError(error) && error.code === 'FOCUS_SESSION_ALREADY_ACTIVE'
               ? '이미 진행 중인 집중이 있어요'
-              : '집중을 시작하지 못했어요. 다시 시도해 주세요',
+              : isApiError(error) &&
+                  ['TODO_NOT_FOUND', 'TODO_ACCESS_FORBIDDEN'].includes(error.code)
+                ? 'To-do를 찾을 수 없어요'
+                : '집중을 시작하지 못했어요. 다시 시도해 주세요',
             { icon: 'info' },
           ),
       },

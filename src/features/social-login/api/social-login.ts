@@ -18,8 +18,15 @@ import type {
 } from '../model/social-login';
 
 async function postSocialLogin(provider: OAuthProvider, callbackParams: URLSearchParams) {
-  const { authorizationCode, codeVerifier } = readOAuthCallback(provider, 'login', callbackParams);
-  const body = provider === 'google' ? { authorizationCode, codeVerifier } : { authorizationCode };
+  const { authorizationCode, codeVerifier, redirectUri } = readOAuthCallback(
+    provider,
+    'login',
+    callbackParams,
+  );
+  const body =
+    provider === 'google'
+      ? { authorizationCode, codeVerifier, redirectUri }
+      : { authorizationCode, redirectUri };
   const response = await apiClient.post<SocialLoginResponse>(`/auth/${provider}`, body);
   return response.data;
 }

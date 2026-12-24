@@ -186,5 +186,9 @@ export function readOAuthCallback(
   const authorizationCode = searchParams.get('code');
   if (!authorizationCode) throw new OAuthCallbackError('PROVIDER_ERROR');
 
-  return { authorizationCode, codeVerifier: pending.codeVerifier };
+  return {
+    authorizationCode,
+    codeVerifier: pending.codeVerifier,
+    redirectUri: getOAuthRedirectUri(provider),
+  };
 }

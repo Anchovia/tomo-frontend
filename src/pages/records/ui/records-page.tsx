@@ -1,6 +1,7 @@
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 
-import { type PeriodUnit, toDateKey } from '@/shared/lib';
+import { isSameDay, type PeriodUnit, toDateKey } from '@/shared/lib';
 import { PeriodToolbar } from '@/shared/ui';
 
 import { parseRecordPeriod } from '../model/record-period';
@@ -10,6 +11,7 @@ import { SessionRecords } from './session-records';
 export function RecordsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { unit, date } = parseRecordPeriod(searchParams);
+  const today = useToday();
 
   const changePeriod = (nextUnit: PeriodUnit, nextDate: string) => {
     setSearchParams({ unit: nextUnit, date: nextDate });
@@ -23,6 +25,7 @@ export function RecordsPage() {
         date={date}
         onUnitChange={(next) => changePeriod(next, toDateKey(date))}
         onDateChange={(next) => changePeriod(unit, toDateKey(next))}
+        maxDate={today}
       />
       {unit === 'month' ? (
         <MonthRecords month={date} onOpenDay={(dateKey) => changePeriod('day', dateKey)} />
@@ -31,4 +34,16 @@ export function RecordsPage() {
       )}
     </div>
   );
+}
+
+function useToday() {
+  const [today, setToday] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const now = new Date();
+      setToday((prev) => (isSameDay(prev, now) ? prev : now));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return today;
 }

@@ -1,0 +1,97 @@
+name: 🚀 CD
+
+on:
+  push:
+    branches:
+      - develop
+  workflow_dispatch:
+
+concurrency:
+  group: cd-dev
+
+jobs:
+  deploy:
+    name: 🚀 개발 서버 배포
+    # 포크 저장소와 다른 브랜치에서는 배포하지 않는다.
+    if: github.repository == 'tomo-project/frontend' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      S3_BUCKET: ${{ vars.S3_BUCKET }}
+      CLOUDFRONT_DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+      VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+      VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+      VITE_KAKAO_REST_API_KEY: ${{ vars.VITE_KAKAO_REST_API_KEY }}
+      VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+      VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+      VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+      VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+      VITE_FIREBASE_VAPID_KEY: ${{ vars.VITE_FIREBASE_VAPID_KEY }}
+
+    steps:
+      # 이전 실행을 다시 돌려도 옛 커밋이 최신 배포를 덮지 않게 항상 develop 최신을 받는다.
+      - name: 📥 코드 받기
+        uses: actions/checkout@v7
+        with:
+          ref: develop
+
+      # 값이 비어도 빌드는 성공해서, 막지 않으면 흰 화면이나 로그인 불가 상태로 배포된다.
+      - name: 🔎 환경 변수 확인
+        run: |
+          missing=0
+          for name in S3_BUCKET CLOUDFRONT_DISTRIBUTION_ID \
+            VITE_API_BASE_URL VITE_GOOGLE_CLIENT_ID VITE_KAKAO_REST_API_KEY \
+            VITE_FIREBASE_API_KEY VITE_FIREBASE_PROJECT_ID VITE_FIREBASE_MESSAGING_SENDER_ID \
+            VITE_FIREBASE_APP_ID VITE_FIREBASE_VAPID_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name 변수가 비어 있습니다."
+              missing=1
+            fi
+          done
+          if [[ "$VITE_API_BASE_URL" != https://* ]]; then
+            echo "::error::VITE_API_BASE_URL은 https://로 시작해야 합니다."
+            missing=1
+          fi
+          exit "$missing"
+
+      - name: 📦 pnpm 설치
+        uses: pnpm/action-setup@v6
+
+      - name: 🟢 Node.js 설치
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: 📚 의존성 설치
+        run: pnpm install --frozen-lockfile
+
+      - name: 🏗️ 빌드
+        run: pnpm build
+
+      - name: 🔑 AWS 로그인
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ap-northeast-2
+
+      # index.html이 새 파일을 가리키므로 assets를 먼저, index.html을 마지막에 올린다.
+      # 이미 열려 있는 화면이 옛 assets를 부를 수 있어 S3의 옛 파일은 지우지 않는다.
+      - name: ☁️ S3 업로드
+        run: |
+          aws s3 cp dist/assets "s3://$S3_BUCKET/assets" --recursive \
+            --cache-control "public, max-age=31536000, immutable"
+          aws s3 cp dist "s3://$S3_BUCKET" --recursive \
+            --exclude "assets/*" --exclude "index.html" --cache-control "no-cache"
+          aws s3 cp dist/index.html "s3://$S3_BUCKET/index.html" --cache-control "no-cache"
+
+      - name: 🧹 CloudFront 캐시 무효화
+        run: |
+          id=$(aws cloudfront create-invalidation \
+            --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" \
+            --paths "/*" --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed \
+            --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" --id "$id"

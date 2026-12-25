@@ -1,12 +1,49 @@
 name: 🧪 CI
+
 on:
+  pull_request:
   workflow_dispatch:
 
+# 같은 PR에 새 커밋이 올라오면 이전 검사는 멈추고 최신 커밋만 검사한다.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
-    name: 🧪 프론트엔드 테스트 실행
+  check:
+    name: 🧪 코드 검사
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
 
     steps:
-      - name: 🔍 프론트엔드 테스트 실행
-        run: echo "프론트엔드 테스트 실행"
+      - name: 📥 코드 받기
+        uses: actions/checkout@v7
+
+      - name: 📦 pnpm 설치
+        uses: pnpm/action-setup@v6
+
+      - name: 🟢 Node.js 설치
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: 📚 의존성 설치
+        run: pnpm install --frozen-lockfile
+
+      - name: 🔍 ESLint 검사
+        run: pnpm lint
+
+      - name: 🎨 Prettier 검사
+        run: pnpm format:check
+
+      - name: 🧱 FSD 구조 검사
+        run: pnpm lint:fsd
+
+      # 값이 비면 앱 코드 대부분이 번들에서 빠져 빌드 오류를 놓칠 수 있어 가짜 주소를 넣는다.
+      - name: 🏗️ 타입 검사와 빌드
+        run: pnpm build
+        env:
+          VITE_API_BASE_URL: https://api.example.com

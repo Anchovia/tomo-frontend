@@ -52,7 +52,9 @@ export function TodoRow({ todo, onToggle, onOpen, className }: TodoRowProps) {
         <p className={titleClass}>{todo.title}</p>
       )}
       <Badge>{getTodoCategoryLabel(todo.name)}</Badge>
-      <span className="shrink-0 text-label text-text-secondary">{todo.estimatedMinutes}분</span>
+      <span className="shrink-0 text-label text-text-secondary">
+        {done ? '완료' : `${todo.estimatedMinutes}분`}
+      </span>
     </div>
   );
 }

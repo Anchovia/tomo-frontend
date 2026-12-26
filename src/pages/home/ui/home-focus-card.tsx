@@ -145,7 +145,7 @@ function ActiveSessionCard({ session }: { session: ActiveFocusSession }) {
           집중은 한 번에 하나씩만 진행할 수 있어요. 진행 중인 집중을 이어가거나, 종료한 뒤 새로
           시작해 주세요.
         </p>
-        <p className="truncate text-label-bold text-text-primary">
+        <p className="max-w-full truncate text-label-bold text-text-primary">
           {session.currentCycle} / {session.totalCycles}회차
           {session.todoTitle && ` · ${session.todoTitle}`}
         </p>

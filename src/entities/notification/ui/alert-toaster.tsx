@@ -4,10 +4,10 @@ import { Toaster as SonnerToaster } from 'sonner';
 import { ALERT_TOASTER_ID } from './alert-toaster-id';
 
 // 피그마 알림창 자리: 헤더(64) 바로 아래 24만큼 띄우고, 오른쪽은 본문 끝선에 맞춘다.
-// 화면이 본문보다 좁으면 가장자리에서 16만큼 띄운다.
+// 화면이 본문보다 좁으면 가장자리에서 본문 여백과 같은 32만큼 띄운다.
 const ALERT_OFFSET = {
   top: 'calc(var(--tomo-space-64) + var(--tomo-space-24))',
-  right: 'max(var(--tomo-space-16), calc((100vw - var(--tomo-size-content)) / 2))',
+  right: 'max(var(--tomo-space-32), calc((100vw - var(--tomo-size-content)) / 2))',
 };
 // 600px 이하에서는 sonner가 좌우를 꽉 채우므로 위쪽만 헤더 아래로 맞춘다.
 const ALERT_MOBILE_OFFSET = {

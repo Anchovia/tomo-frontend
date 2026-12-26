@@ -52,7 +52,7 @@ export function SetupCard({
   const [cycles, setCycles] = useState<number>(DEFAULT_FOCUS_SETTING.repeatCount);
 
   return (
-    <div className="flex items-center gap-64 rounded-3xl bg-bg-soft p-48">
+    <div className="flex items-center gap-32 rounded-3xl bg-bg-soft p-48 min-[1152px]:gap-64">
       <Dial state="setting" minutes={focusMinutes} onMinutesChange={setFocusMinutes} />
       <div className="flex min-w-0 flex-1 flex-col gap-24">
         <TodoPicker

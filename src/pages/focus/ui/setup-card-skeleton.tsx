@@ -2,7 +2,10 @@ export function SetupCardSkeleton() {
   return (
     <div role="status" className="rounded-3xl bg-bg-soft p-48">
       <span className="sr-only">불러오는 중</span>
-      <div aria-hidden className="flex items-center gap-64 motion-safe:animate-pulse">
+      <div
+        aria-hidden
+        className="flex items-center gap-32 motion-safe:animate-pulse min-[1152px]:gap-64"
+      >
         <div className="size-[320px] shrink-0 rounded-full bg-bg-well" />
         <div className="flex flex-1 flex-col gap-24">
           <div className="flex flex-col gap-4">

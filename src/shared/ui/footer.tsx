@@ -20,7 +20,10 @@ export function Footer({
 }: FooterProps) {
   return (
     <footer
-      className={cn('h-[72px] border-t border-border-subtle bg-bg-page text-caption', className)}
+      className={cn(
+        'h-[72px] border-t border-border-subtle bg-bg-page px-32 text-caption',
+        className,
+      )}
       {...props}
     >
       <div className="mx-auto flex h-full max-w-content items-center gap-16">

@@ -12,7 +12,7 @@ export type HeaderGuestProps = {
 
 export function HeaderGuest({ homeHref, showActions = true, onLogin, onStart }: HeaderGuestProps) {
   return (
-    <header className="h-64 border-b border-border-subtle bg-bg-page">
+    <header className="h-64 border-b border-border-subtle bg-bg-page px-32">
       <div className="mx-auto flex h-full max-w-content items-center justify-between">
         <Link to={homeHref} aria-label="홈">
           <Logo />

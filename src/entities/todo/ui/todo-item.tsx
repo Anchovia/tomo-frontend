@@ -96,7 +96,9 @@ export function TodoItem({
           <Badge tone={TODO_PRIORITY_TONE[todo.priority]}>
             우선순위 {TODO_PRIORITY_LABEL[todo.priority]}
           </Badge>
-          <Badge>{getTodoCategoryLabel(todo.name)}</Badge>
+          <Badge className="min-w-0 shrink">
+            <span className="truncate">{getTodoCategoryLabel(todo.name)}</span>
+          </Badge>
           <span>
             <span className={cn(overdueDays > 0 && 'text-text-danger')}>
               {formatTodoDueDate(todo.dueDate)} 마감

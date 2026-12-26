@@ -33,7 +33,7 @@ export function RootLayout() {
           onStart={() => navigate('/login')}
         />
       )}
-      <main id="main" className="flex flex-1 flex-col">
+      <main id="main" className="flex flex-1 flex-col px-32">
         <Outlet />
       </main>
       <Footer

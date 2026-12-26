@@ -42,7 +42,7 @@ export function Header({
   ...profile
 }: HeaderProps) {
   return (
-    <header className="h-64 border-b border-border-subtle bg-bg-page select-none">
+    <header className="h-64 border-b border-border-subtle bg-bg-page px-32 select-none">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-8 focus:left-8 focus:z-50 focus:rounded-md focus:bg-bg-card focus:px-16 focus:py-8 focus:text-label-bold"

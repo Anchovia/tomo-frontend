@@ -9,7 +9,12 @@ import {
   PRIVACY_CONSENT_DOCUMENT,
   TERMS_DOCUMENT,
 } from '@/entities/policy';
-import { canBecomeValidNickname, isValidNickname, normalizeNickname } from '@/entities/user';
+import {
+  canBecomeValidNickname,
+  getNicknameFormatError,
+  isValidNickname,
+  normalizeNickname,
+} from '@/entities/user';
 import { type ImageErrorCode, ProfilePhoto } from '@/features/profile-photo';
 import { isApiError } from '@/shared/api';
 import { AgreementRow, Button, Input, PolicyViewer, toast } from '@/shared/ui';
@@ -46,22 +51,22 @@ const IMAGE_ERROR_CODES: readonly string[] = [
 ] satisfies ImageErrorCode[];
 
 function getNicknameField(nickname: string, status: NicknameStatus | null) {
-  if (nickname === '') return { status: 'default', helper: NICKNAME_RULE } as const;
-  if (!isValidNickname(nickname)) return { status: 'error', helper: NICKNAME_RULE } as const;
+  const formatError = getNicknameFormatError(nickname);
+  if (formatError) return { status: 'error', helper: formatError } as const;
   if (status === 'available') {
     return { status: 'success', helper: `사용 가능한 닉네임이에요. ${NICKNAME_RULE}` } as const;
   }
   if (status === 'taken') {
+    return { status: 'error', helper: '이미 사용 중인 닉네임이에요.' } as const;
+  }
+  if (status === 'takenOnSubmit') {
     return {
       status: 'error',
-      helper: '이미 사용 중인 닉네임이에요. 다른 닉네임을 입력해 주세요.',
+      helper: '다른 사용자가 먼저 등록한 닉네임이에요. 다시 입력해 주세요.',
     } as const;
   }
   if (status === 'forbidden') {
-    return {
-      status: 'error',
-      helper: '사용할 수 없는 닉네임이에요. 다른 닉네임을 입력해 주세요.',
-    } as const;
+    return { status: 'error', helper: '사용할 수 없는 닉네임이에요.' } as const;
   }
   if (status === 'checking') {
     return { status: 'default', helper: `확인하는 중이에요. ${NICKNAME_RULE}` } as const;
@@ -80,7 +85,8 @@ function RequiredLabel({ children }: { children: string }) {
 export function SignupPage() {
   const navigate = useNavigate();
   const registerProfile = useRegisterProfile();
-  const [nicknameInput, setNicknameInput] = useState('');
+  // 아직 입력칸을 쓰지 않았으면 null. 처음 열었을 때는 미입력 오류를 보여 주지 않는다.
+  const [nicknameInput, setNicknameInput] = useState<string | null>(null);
   const [composing, setComposing] = useState(false);
   const [agreements, setAgreements] = useState(NO_AGREEMENTS);
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
@@ -96,7 +102,7 @@ export function SignupPage() {
     null,
   );
 
-  const nickname = normalizeNickname(nicknameInput);
+  const nickname = normalizeNickname(nicknameInput ?? '');
   const nicknameValid = isValidNickname(nickname);
 
   const goLoginExpired = useCallback(() => {
@@ -105,7 +111,12 @@ export function SignupPage() {
 
   const checkedStatus = useNicknameAvailability(nickname, nicknameValid, goLoginExpired);
   const nicknameStatus = rejected?.nickname === nickname ? rejected.status : checkedStatus;
-  const nicknameField = getNicknameField(nickname, nicknameStatus);
+  // 한글을 조합하는 중에는 완성될 수 있는 글자를 오류로 보지 않는다.
+  const isTypingNickname = composing && canBecomeValidNickname(nickname) && !nicknameValid;
+  const nicknameField =
+    nicknameInput === null || isTypingNickname
+      ? ({ status: 'default', helper: NICKNAME_RULE } as const)
+      : getNicknameField(nickname, nicknameStatus);
 
   // 미리보기 주소는 사진을 바꾸거나 화면을 떠날 때 해제한다.
   useEffect(() => {
@@ -119,6 +130,7 @@ export function SignupPage() {
     nicknameValid &&
     allAgreed &&
     nicknameStatus !== 'taken' &&
+    nicknameStatus !== 'takenOnSubmit' &&
     nicknameStatus !== 'forbidden' &&
     !isSubmitting;
 
@@ -147,7 +159,9 @@ export function SignupPage() {
           const code = isApiError(error) ? error.code : null;
           if (code === 'INVALID_SIGNUP_TOKEN') return goLoginExpired();
           // 닉네임이 이미 쓰이면 서버가 409로 답한다.
-          if (code === 'DUPLICATE_NICKNAME') return setRejected({ nickname, status: 'taken' });
+          if (code === 'DUPLICATE_NICKNAME') {
+            return setRejected({ nickname, status: 'takenOnSubmit' });
+          }
           if (code === 'INVALID_NICKNAME') return setRejected({ nickname, status: 'forbidden' });
           if (code && IMAGE_ERROR_CODES.includes(code))
             return setPhotoError(code as ImageErrorCode);
@@ -181,7 +195,7 @@ export function SignupPage() {
         />
         <Input
           label={<RequiredLabel>닉네임</RequiredLabel>}
-          value={nicknameInput}
+          value={nicknameInput ?? ''}
           onChange={(event) => {
             const next = event.target.value;
             setNicknameInput(next);
@@ -190,11 +204,8 @@ export function SignupPage() {
           }}
           onCompositionStart={() => setComposing(true)}
           onCompositionEnd={() => setComposing(false)}
-          status={
-            composing && canBecomeValidNickname(nickname) && !nicknameValid
-              ? 'default'
-              : nicknameField.status
-          }
+          onBlur={() => setNicknameInput((input) => input ?? '')}
+          status={nicknameField.status}
           helper={nicknameField.helper}
           disabled={isSubmitting}
           autoComplete="nickname"

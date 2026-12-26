@@ -1,6 +1,7 @@
 import axios from 'axios';
 
 import { API_BASE_URL } from '@/shared/config';
+import { toast } from '@/shared/ui';
 
 import { isApiError, toApiError } from './api-error';
 import type { ApiSuccessResponse } from './api-response';
@@ -28,6 +29,15 @@ const SESSION_ENDING_CODES = new Set(['INVALID_REFRESH_TOKEN', 'TOKEN_REFRESH_FO
 
 let refreshInFlight: Promise<string> | null = null;
 
+function endExpiredSession() {
+  clearSession();
+  toast('로그인이 풀렸어요. 다시 로그인해 주세요', {
+    icon: 'info',
+    id: 'login-notice',
+    duration: 4000,
+  });
+}
+
 /**
  * 새 AT를 받아 온다. 이미 재발급 중이면 새로 보내지 않고 진행 중인 요청을 같이 기다린다.
  * 서버는 교체된 RT를 10초 넘어 다시 쓰면 세션을 폐기하므로 재발급은 한 번에 하나만 보내야 한다.
@@ -51,7 +61,7 @@ async function requestNewTokens(): Promise<string> {
   const { sessionId } = useAuthSession.getState();
   const refreshToken = getRefreshToken();
   if (!refreshToken) {
-    clearSession();
+    endExpiredSession();
     throw new Error('저장된 Refresh Token이 없습니다.');
   }
 
@@ -71,7 +81,7 @@ async function requestNewTokens(): Promise<string> {
   } catch (error) {
     const apiError = toApiError(error);
     const sameSession = useAuthSession.getState().sessionId === sessionId;
-    if (apiError && SESSION_ENDING_CODES.has(apiError.code) && sameSession) clearSession();
+    if (apiError && SESSION_ENDING_CODES.has(apiError.code) && sameSession) endExpiredSession();
     throw apiError ?? error;
   }
 }

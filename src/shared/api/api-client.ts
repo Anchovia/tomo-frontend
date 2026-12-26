@@ -66,6 +66,8 @@ apiClient.interceptors.response.use(
       accessToken && accessToken !== config.sentAccessToken
         ? accessToken
         : await refreshAccessToken();
+    // 재발급을 기다리는 동안 세션이 바뀌었을 수도 있다.
+    if (useAuthSession.getState().sessionId !== config.sentSessionId) throw apiError;
 
     config.headers.set('Authorization', `Bearer ${nextAccessToken}`);
     return apiClient(config);

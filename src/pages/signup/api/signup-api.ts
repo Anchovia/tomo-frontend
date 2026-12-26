@@ -47,7 +47,7 @@ async function registerProfile({ nickname, agreements, file }: RegisterProfileRe
   const { accessToken, refreshToken } = response.data;
   // 같은 가입 토큰으로 다시 보내지 않도록 지우고, 받은 토큰으로 바로 로그인 상태가 된다.
   clearSignupToken();
-  setSession({ accessToken, refreshToken });
+  await setSession({ accessToken, refreshToken });
   return response.data.user;
 }
 

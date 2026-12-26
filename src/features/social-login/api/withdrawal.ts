@@ -16,6 +16,7 @@ async function withdraw(provider: OAuthProvider, callbackParams: URLSearchParams
     provider === 'google'
       ? { authorizationCode, codeVerifier, redirectUri }
       : { authorizationCode, redirectUri };
+  const { sessionId } = useAuthSession.getState();
   try {
     await apiClient.post('/users/me/withdrawal', body);
   } catch (error) {
@@ -23,7 +24,7 @@ async function withdraw(provider: OAuthProvider, callbackParams: URLSearchParams
     if (!isApiError(error) || error.code !== 'ACCOUNT_ALREADY_WITHDRAWN') throw error;
   }
   // 서버가 모든 로그인 세션을 지웠으므로 이 기기의 토큰을 지운다. 세션 번호가 바뀌어 쿼리 캐시·알림도 함께 비워진다.
-  clearSession();
+  clearSession(sessionId);
 }
 
 function toFailure(error: unknown): WithdrawalFailure {

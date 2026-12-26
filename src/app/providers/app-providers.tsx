@@ -4,7 +4,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { AlertToaster, dismissAlertToasts } from '@/entities/notification';
 import { clearLostFocusSession } from '@/features/focus-session';
 import { useAuthSession } from '@/shared/api';
-import { Toaster } from '@/shared/ui';
+import { toast, Toaster } from '@/shared/ui';
 
 export function AppProviders({ children }: { children: ReactNode }) {
   const [queryClient] = useState(() => new QueryClient());
@@ -29,6 +29,19 @@ export function AppProviders({ children }: { children: ReactNode }) {
         void queryClient.resetQueries();
       }),
     [queryClient],
+  );
+
+  useEffect(
+    () =>
+      useAuthSession.subscribe((state, previous) => {
+        if (state.isPersisted || !previous.isPersisted) return;
+        toast('로그인 정보를 저장하지 못했어요. 새로고침하거나 시간이 지나면 로그인이 풀려요', {
+          icon: 'info',
+          id: 'session-not-persisted',
+          duration: 5000,
+        });
+      }),
+    [],
   );
 
   return (

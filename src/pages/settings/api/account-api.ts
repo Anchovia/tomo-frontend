@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { myProfileQueryKey } from '@/entities/user';
-import { apiClient, clearSession } from '@/shared/api';
+import { apiClient, clearSession, useAuthSession } from '@/shared/api';
 
 import type { UpdateProfileRequest } from '../model/account';
 
@@ -25,11 +25,12 @@ async function updateProfile({ nickname, resetProfileImage, file }: UpdateProfil
 }
 
 async function logout() {
+  const { sessionId } = useAuthSession.getState();
   try {
     await apiClient.post('/auth/logout');
   } finally {
     // 서버 응답과 상관없이 이 기기의 토큰은 지운다. 세션 번호가 바뀌어 쿼리 캐시·알림도 함께 비워진다.
-    clearSession();
+    clearSession(sessionId);
   }
 }
 

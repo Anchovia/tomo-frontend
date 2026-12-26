@@ -47,7 +47,7 @@ async function completeSocialLogin(
   // 이전에 가입을 시작했다가 그만둔 가입 토큰이 남아 있으면 지운다.
   clearSignupToken();
   const tokens: SessionTokens = { accessToken: data.accessToken, refreshToken: data.refreshToken };
-  setSession(tokens);
+  await setSession(tokens);
   return 'LOGGED_IN';
 }
 

@@ -151,7 +151,13 @@ export function SignupPage() {
           if (code === 'INVALID_NICKNAME') return setRejected({ nickname, status: 'forbidden' });
           if (code && IMAGE_ERROR_CODES.includes(code))
             return setPhotoError(code as ImageErrorCode);
-          toast('가입하지 못했어요. 잠시 후 다시 시도해 주세요', { icon: 'info' });
+          const mayBeRegistered = code === null || code === 'INTERNAL_SERVER_ERROR';
+          toast(
+            mayBeRegistered
+              ? '가입됐는지 확인하지 못했어요. 잠시 후 다시 시도해 주세요'
+              : '가입하지 못했어요. 잠시 후 다시 시도해 주세요',
+            { icon: 'info' },
+          );
         },
       },
     );

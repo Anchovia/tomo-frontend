@@ -1,4 +1,4 @@
-import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import {
@@ -11,7 +11,7 @@ import {
 } from '@/entities/policy';
 import { canBecomeValidNickname, isValidNickname, normalizeNickname } from '@/entities/user';
 import { type ImageErrorCode, ProfilePhoto } from '@/features/profile-photo';
-import { isApiError } from '@/shared/api';
+import { isApiError, isSignupUnconfirmed, setSignupUnconfirmed } from '@/shared/api';
 import { AgreementRow, Button, Input, PolicyViewer, toast } from '@/shared/ui';
 
 import { useRegisterProfile } from '../api/signup-api';
@@ -100,10 +100,8 @@ export function SignupPage() {
   const nickname = normalizeNickname(nicknameInput);
   const nicknameValid = isValidNickname(nickname);
 
-  const signupUnconfirmed = useRef(false);
-
   const goLoginExpired = useCallback(() => {
-    const notice = signupUnconfirmed.current ? SIGNUP_UNCONFIRMED_NOTICE : SIGNUP_EXPIRED_NOTICE;
+    const notice = isSignupUnconfirmed() ? SIGNUP_UNCONFIRMED_NOTICE : SIGNUP_EXPIRED_NOTICE;
     void navigate('/login', { replace: true, state: { notice } });
   }, [navigate]);
 
@@ -139,6 +137,8 @@ export function SignupPage() {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canSubmit) return;
+    const wasUnconfirmed = isSignupUnconfirmed();
+    setSignupUnconfirmed(true);
     registerProfile.mutate(
       {
         nickname,
@@ -149,14 +149,14 @@ export function SignupPage() {
         // 성공하면 로그인 상태가 되어 SignupOnly 가드가 홈으로 보낸다.
         onError: (error) => {
           const code = isApiError(error) ? error.code : null;
+          const mayBeRegistered = code === null || code === 'INTERNAL_SERVER_ERROR';
+          setSignupUnconfirmed(wasUnconfirmed || mayBeRegistered);
           if (code === 'INVALID_SIGNUP_TOKEN') return goLoginExpired();
           // 닉네임이 이미 쓰이면 서버가 409로 답한다.
           if (code === 'DUPLICATE_NICKNAME') return setRejected({ nickname, status: 'taken' });
           if (code === 'INVALID_NICKNAME') return setRejected({ nickname, status: 'forbidden' });
           if (code && IMAGE_ERROR_CODES.includes(code))
             return setPhotoError(code as ImageErrorCode);
-          const mayBeRegistered = code === null || code === 'INTERNAL_SERVER_ERROR';
-          if (mayBeRegistered) signupUnconfirmed.current = true;
           toast(
             mayBeRegistered
               ? '가입됐는지 확인하지 못했어요. 잠시 후 다시 시도해 주세요'

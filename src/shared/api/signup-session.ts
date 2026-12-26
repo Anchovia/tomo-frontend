@@ -1,4 +1,5 @@
 const SIGNUP_TOKEN_KEY = 'tomo.signupToken';
+const SIGNUP_UNCONFIRMED_KEY = 'tomo.signupUnconfirmed';
 
 type StoredSignupToken = {
   token: string;
@@ -12,6 +13,7 @@ type StoredSignupToken = {
 export function setSignupToken(token: string, expiresInSeconds: number) {
   const stored: StoredSignupToken = { token, expiresAt: Date.now() + expiresInSeconds * 1000 };
   sessionStorage.setItem(SIGNUP_TOKEN_KEY, JSON.stringify(stored));
+  setSignupUnconfirmed(false);
 }
 
 /** 만료되지 않은 가입 토큰을 돌려준다. 없거나 만료됐으면 null. */
@@ -29,6 +31,16 @@ export function getSignupToken(): string | null {
 
 export function clearSignupToken() {
   sessionStorage.removeItem(SIGNUP_TOKEN_KEY);
+}
+
+/** 가입을 보냈지만 됐는지 모르는 상태를 저장한다. 새로 로그인하면 지워진다. */
+export function setSignupUnconfirmed(unconfirmed: boolean) {
+  if (unconfirmed) sessionStorage.setItem(SIGNUP_UNCONFIRMED_KEY, 'true');
+  else sessionStorage.removeItem(SIGNUP_UNCONFIRMED_KEY);
+}
+
+export function isSignupUnconfirmed() {
+  return sessionStorage.getItem(SIGNUP_UNCONFIRMED_KEY) !== null;
 }
 
 function parseStoredSignupToken(raw: string): StoredSignupToken | null {

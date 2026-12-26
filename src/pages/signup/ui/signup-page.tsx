@@ -46,7 +46,7 @@ const IMAGE_ERROR_CODES: readonly string[] = [
   'IMAGE_UPLOAD_FAILED',
 ] satisfies ImageErrorCode[];
 
-function getNicknameField(nickname: string, status: NicknameStatus | null) {
+function getNicknameField(nickname: string, status: NicknameStatus) {
   if (nickname === '') return { status: 'default', helper: NICKNAME_RULE } as const;
   if (!isValidNickname(nickname)) return { status: 'error', helper: NICKNAME_RULE } as const;
   if (status === 'available') {
@@ -105,7 +105,12 @@ export function SignupPage() {
     void navigate('/login', { replace: true, state: { notice } });
   }, [navigate]);
 
-  const checkedStatus = useNicknameAvailability(nickname, nicknameValid, goLoginExpired);
+  const isSubmitting = registerProfile.isPending;
+  const checkedStatus = useNicknameAvailability(
+    nickname,
+    nicknameValid && !isSubmitting,
+    goLoginExpired,
+  );
   const nicknameStatus = rejected?.nickname === nickname ? rejected.status : checkedStatus;
   const nicknameField = getNicknameField(nickname, nicknameStatus);
 
@@ -116,7 +121,6 @@ export function SignupPage() {
   }, [photo]);
 
   const allAgreed = Object.values(agreements).every(Boolean);
-  const isSubmitting = registerProfile.isPending;
   const canSubmit =
     nicknameValid &&
     allAgreed &&

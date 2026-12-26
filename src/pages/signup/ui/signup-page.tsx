@@ -16,7 +16,7 @@ import {
   normalizeNickname,
 } from '@/entities/user';
 import { type ImageErrorCode, ProfilePhoto } from '@/features/profile-photo';
-import { isApiError } from '@/shared/api';
+import { isApiError, isSignupUnconfirmed, setSignupUnconfirmed } from '@/shared/api';
 import { AgreementRow, Button, Input, PolicyViewer, toast } from '@/shared/ui';
 
 import { useRegisterProfile } from '../api/signup-api';
@@ -43,6 +43,7 @@ const NO_AGREEMENTS: Record<AgreementKey, boolean> = {
 
 const NICKNAME_RULE = '2~12자, 한글·영문·숫자만 쓸 수 있어요.';
 const SIGNUP_EXPIRED_NOTICE = '가입 시간이 지났어요. 다시 로그인해 주세요';
+const SIGNUP_UNCONFIRMED_NOTICE = '이미 가입됐을 수 있어요. 다시 로그인해 주세요';
 const IMAGE_ERROR_CODES: readonly string[] = [
   'INVALID_IMAGE_FILE',
   'IMAGE_FILE_TOO_LARGE',
@@ -50,7 +51,7 @@ const IMAGE_ERROR_CODES: readonly string[] = [
   'IMAGE_UPLOAD_FAILED',
 ] satisfies ImageErrorCode[];
 
-function getNicknameField(nickname: string, status: NicknameStatus | null) {
+function getNicknameField(nickname: string, status: NicknameStatus) {
   const formatError = getNicknameFormatError(nickname);
   if (formatError) return { status: 'error', helper: formatError } as const;
   if (status === 'available') {
@@ -106,10 +107,16 @@ export function SignupPage() {
   const nicknameValid = isValidNickname(nickname);
 
   const goLoginExpired = useCallback(() => {
-    void navigate('/login', { replace: true, state: { notice: SIGNUP_EXPIRED_NOTICE } });
+    const notice = isSignupUnconfirmed() ? SIGNUP_UNCONFIRMED_NOTICE : SIGNUP_EXPIRED_NOTICE;
+    void navigate('/login', { replace: true, state: { notice } });
   }, [navigate]);
 
-  const checkedStatus = useNicknameAvailability(nickname, nicknameValid, goLoginExpired);
+  const isSubmitting = registerProfile.isPending;
+  const checkedStatus = useNicknameAvailability(
+    nickname,
+    nicknameValid && !isSubmitting,
+    goLoginExpired,
+  );
   const nicknameStatus = rejected?.nickname === nickname ? rejected.status : checkedStatus;
   // 한글을 조합하는 중에는 완성될 수 있는 글자를 오류로 보지 않는다.
   const isTypingNickname = composing && canBecomeValidNickname(nickname) && !nicknameValid;
@@ -125,7 +132,6 @@ export function SignupPage() {
   }, [photo]);
 
   const allAgreed = Object.values(agreements).every(Boolean);
-  const isSubmitting = registerProfile.isPending;
   const canSubmit =
     nicknameValid &&
     allAgreed &&
@@ -147,6 +153,8 @@ export function SignupPage() {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canSubmit) return;
+    const wasUnconfirmed = isSignupUnconfirmed();
+    setSignupUnconfirmed(true);
     registerProfile.mutate(
       {
         nickname,
@@ -157,6 +165,8 @@ export function SignupPage() {
         // 성공하면 로그인 상태가 되어 SignupOnly 가드가 홈으로 보낸다.
         onError: (error) => {
           const code = isApiError(error) ? error.code : null;
+          const mayBeRegistered = code === null || code === 'INTERNAL_SERVER_ERROR';
+          setSignupUnconfirmed(wasUnconfirmed || mayBeRegistered);
           if (code === 'INVALID_SIGNUP_TOKEN') return goLoginExpired();
           // 닉네임이 이미 쓰이면 서버가 409로 답한다.
           if (code === 'DUPLICATE_NICKNAME') {
@@ -165,7 +175,6 @@ export function SignupPage() {
           if (code === 'INVALID_NICKNAME') return setRejected({ nickname, status: 'forbidden' });
           if (code && IMAGE_ERROR_CODES.includes(code))
             return setPhotoError(code as ImageErrorCode);
-          const mayBeRegistered = code === null || code === 'INTERNAL_SERVER_ERROR';
           toast(
             mayBeRegistered
               ? '가입됐는지 확인하지 못했어요. 잠시 후 다시 시도해 주세요'

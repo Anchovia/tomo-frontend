@@ -19,7 +19,7 @@ export function useNicknameAvailability(
   nickname: string,
   enabled: boolean,
   onSignupExpired: () => void,
-): NicknameCheckStatus | null {
+): NicknameCheckStatus {
   const { mutateAsync: checkNickname } = useCheckNickname();
   const [result, setResult] = useState<CheckResult | null>(null);
 
@@ -51,6 +51,5 @@ export function useNicknameAvailability(
     };
   }, [nickname, enabled, checkNickname, onSignupExpired]);
 
-  if (!enabled) return null;
   return result?.nickname === nickname ? result.status : 'checking';
 }

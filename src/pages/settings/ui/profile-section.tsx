@@ -58,6 +58,7 @@ function ProfileForm({ profile }: { profile: MyProfile }) {
   const [rejection, setRejection] = useState<NicknameRejection | null>(null);
   const [photo, setPhoto] = useState<{ file: File; url: string } | 'reset' | null>(null);
   const [photoError, setPhotoError] = useState<ImageErrorCode>();
+  const [checkingPhoto, setCheckingPhoto] = useState(false);
 
   const nickname = normalizeNickname(draft ?? profile.nickname);
   const nicknameValid = isValidNickname(nickname);
@@ -72,6 +73,7 @@ function ProfileForm({ profile }: { profile: MyProfile }) {
     (nicknameChanged || photo !== null) &&
     nicknameValid &&
     nicknameField.status !== 'error' &&
+    !checkingPhoto &&
     !isSaving;
 
   useEffect(() => {
@@ -132,6 +134,7 @@ function ProfileForm({ profile }: { profile: MyProfile }) {
           error={photoError}
           onSelect={handleSelectPhoto}
           onRemove={handleRemovePhoto}
+          onCheckingChange={setCheckingPhoto}
         />
         <Input
           label="닉네임"

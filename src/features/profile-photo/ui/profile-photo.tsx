@@ -12,6 +12,7 @@ export type ProfilePhotoProps = {
   error?: ImageErrorCode;
   onSelect: (file: File) => void;
   onRemove: () => void;
+  onCheckingChange?: (checking: boolean) => void;
 };
 
 export function ProfilePhoto({
@@ -21,6 +22,7 @@ export function ProfilePhoto({
   error,
   onSelect,
   onRemove,
+  onCheckingChange,
 }: ProfilePhotoProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const latestFile = useRef<File | null>(null);
@@ -39,14 +41,17 @@ export function ProfilePhoto({
     event.target.value = '';
     if (!file) return;
     latestFile.current = file;
+    onCheckingChange?.(true);
     const code = await validateImage(file);
     if (latestFile.current !== file) return;
+    onCheckingChange?.(false);
     setCheckError(code);
     if (!code) onSelect(file);
   };
 
   const handleRemove = () => {
     latestFile.current = null;
+    onCheckingChange?.(false);
     setCheckError(null);
     onRemove();
   };

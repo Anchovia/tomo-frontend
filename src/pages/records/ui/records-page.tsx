@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 
-import { isSameDay, type PeriodUnit, toDateKey } from '@/shared/lib';
+import { type PeriodUnit, toDateKey, useToday } from '@/shared/lib';
 import { PeriodToolbar } from '@/shared/ui';
 
 import { parseRecordPeriod } from '../model/record-period';
@@ -34,16 +33,4 @@ export function RecordsPage() {
       )}
     </div>
   );
-}
-
-function useToday() {
-  const [today, setToday] = useState(() => new Date());
-  useEffect(() => {
-    const timer = setInterval(() => {
-      const now = new Date();
-      setToday((prev) => (isSameDay(prev, now) ? prev : now));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
-  return today;
 }

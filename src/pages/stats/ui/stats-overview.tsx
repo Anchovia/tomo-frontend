@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router';
 
 import { countPomodoros, useAllFocusSessions } from '@/entities/record';
 import { useFocusStatistics } from '@/entities/stats';
-import { isSamePeriod, type PeriodUnit, toDateKey } from '@/shared/lib';
+import { isSamePeriod, type PeriodUnit, toDateKey, useToday } from '@/shared/lib';
 import { Button, Card, CardHeader, EmptyState, PeriodToolbar } from '@/shared/ui';
 
 import {
@@ -31,6 +31,7 @@ export type StatsOverviewProps = {
 
 export function StatsOverview({ unit, date, onChange }: StatsOverviewProps) {
   const navigate = useNavigate();
+  const today = useToday();
   const params = { period: STATS_PERIOD[unit], date: toDateKey(date) };
   const statisticsQuery = useFocusStatistics(params);
   const sessionsQuery = useAllFocusSessions(params, { enabled: unit === 'day' });
@@ -43,6 +44,7 @@ export function StatsOverview({ unit, date, onChange }: StatsOverviewProps) {
         date={date}
         onUnitChange={(next) => onChange(next, date)}
         onDateChange={(next) => onChange(unit, next)}
+        maxDate={today}
       />
 
       <StatsSummaryCard
@@ -89,7 +91,7 @@ export function StatsOverview({ unit, date, onChange }: StatsOverviewProps) {
             <span className="sr-only">불러오는 중</span>
           </div>
         ) : statistics.summary.focusSeconds === 0 ? (
-          isSamePeriod(date, new Date(), unit) ? (
+          isSamePeriod(date, today, unit) ? (
             <EmptyState
               icon="clock"
               title={CURRENT_EMPTY_TITLE[unit]}

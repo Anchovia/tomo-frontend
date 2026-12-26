@@ -10,6 +10,7 @@ import {
   dialogOverlayClass,
   dialogTitleClass,
 } from './dialog-styles';
+import { useReturnFocus } from './use-return-focus';
 
 export type ConfirmDialogProps = {
   open?: boolean;
@@ -40,6 +41,7 @@ export function ConfirmDialog({
   const [innerOpen, setInnerOpen] = useState(defaultOpen ?? false);
   const [pending, setPending] = useState(false);
   const isControlled = open !== undefined;
+  const { rememberOpener, returnFocus } = useReturnFocus();
 
   const setOpen = (next: boolean) => {
     if (!isControlled) setInnerOpen(next);
@@ -71,6 +73,8 @@ export function ConfirmDialog({
         <AlertDialog.Overlay className={dialogOverlayClass}>
           <AlertDialog.Content
             className={dialogContentClass}
+            onOpenAutoFocus={rememberOpener}
+            onCloseAutoFocus={returnFocus}
             // 설명이 없으면 Radix 경고가 뜨지 않도록 aria-describedby를 비운다는 걸 명시한다.
             {...(!description && { 'aria-describedby': undefined })}
           >

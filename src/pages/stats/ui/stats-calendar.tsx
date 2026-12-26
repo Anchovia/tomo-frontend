@@ -1,6 +1,6 @@
 import { formatFocusMinutes } from '@/entities/record';
 import { useFocusStatistics } from '@/entities/stats';
-import { cn, formatPeriodLabel, toDateKey } from '@/shared/lib';
+import { cn, formatPeriodLabel, toDateKey, useToday } from '@/shared/lib';
 import {
   Button,
   CalendarGrid,
@@ -20,6 +20,7 @@ export type StatsCalendarProps = {
 };
 
 export function StatsCalendar({ month, onMonthChange, onOpenDay }: StatsCalendarProps) {
+  const today = useToday();
   const statisticsQuery = useFocusStatistics({ period: 'MONTH', date: toDateKey(month) });
   const statistics = statisticsQuery.data;
   const minutesByDate = new Map(
@@ -30,7 +31,7 @@ export function StatsCalendar({ month, onMonthChange, onOpenDay }: StatsCalendar
 
   return (
     <div className="flex flex-col gap-16">
-      <PeriodToolbar unit="month" date={month} onDateChange={onMonthChange} />
+      <PeriodToolbar unit="month" date={month} onDateChange={onMonthChange} maxDate={today} />
       <p className="text-label text-text-secondary">
         {month.getMonth() + 1}월 순공시간{' '}
         {statistics ? formatSeconds(statistics.summary.focusSeconds) : '–'} · 10분 이상 집중한 날{' '}

@@ -2,11 +2,11 @@ import { useNavigate, useSearchParams } from 'react-router';
 
 import { RecordListItem, toFocusRecordSummary, useFocusSessionList } from '@/entities/record';
 import { useFocusStatistics } from '@/entities/stats';
-import { toDateKey } from '@/shared/lib';
 import { Button, toast } from '@/shared/ui';
 
 import {
   formatDayTitle,
+  getDayFocusSeconds,
   groupByDay,
   toDailyFocusSeconds,
   toPeriodParams,
@@ -74,7 +74,7 @@ export function SessionRecords({ unit, date }: SessionRecordsProps) {
             focusMinutes={
               unit === 'day'
                 ? Math.floor(statistics.summary.focusSeconds / 60)
-                : Math.floor(dailySeconds[toDateKey(group.date)] / 60)
+                : Math.floor(getDayFocusSeconds(group, dailySeconds) / 60)
             }
           >
             {group.sessions.map((session) => (

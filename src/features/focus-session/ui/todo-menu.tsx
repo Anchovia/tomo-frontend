@@ -81,7 +81,7 @@ export function TodoMenu({ today, upcoming, onSelect, onAddTodo, loading }: Todo
           새 To-do 추가
         </MenuItem>
         <MenuItem className="text-text-secondary" onSelect={() => onSelect(null)}>
-          할 일 없이 시작
+          To-do 없이 집중
         </MenuItem>
       </div>
     </DropdownMenuContent>

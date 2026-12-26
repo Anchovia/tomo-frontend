@@ -88,6 +88,17 @@ export function toDailyFocusSeconds(points: { key: string; focusSeconds: number 
   return Object.fromEntries(points.map((point) => [point.key, point.focusSeconds]));
 }
 
+// 통계는 한국 날짜로 집계한다. 기기 시간대가 달라 그날 값이 없으면 세션 시간을 더해 쓴다.
+export function getDayFocusSeconds(
+  { date, sessions }: RecordDayGroup,
+  dailySeconds: Partial<Record<string, number>>,
+) {
+  return (
+    dailySeconds[toDateKey(date)] ??
+    sessions.reduce((sum, session) => sum + session.totalFocusMinutes * 60, 0)
+  );
+}
+
 export function formatDayTitle(date: Date, today: Date) {
   const label = formatPeriodLabel(date, 'day');
   if (isSameDay(date, today)) return `오늘 · ${label}`;
@@ -103,12 +114,13 @@ type RecordWeekGroup = {
 
 export function groupByWeek(
   sessions: FocusSessionListItem[],
-  dailySeconds: Record<string, number>,
+  dailySeconds: Partial<Record<string, number>>,
 ) {
   const weeks: RecordWeekGroup[] = [];
-  for (const { date, sessions: daySessions } of groupByDay(sessions)) {
+  for (const group of groupByDay(sessions)) {
+    const { date, sessions: daySessions } = group;
     const start = startOfWeek(date);
-    const focusSeconds = dailySeconds[toDateKey(date)];
+    const focusSeconds = getDayFocusSeconds(group, dailySeconds);
     const day: RecordDaySummary = {
       date: toDateKey(date),
       sessionCount: daySessions.length,

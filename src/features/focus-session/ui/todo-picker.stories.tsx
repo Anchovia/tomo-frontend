@@ -71,10 +71,10 @@ export const NoTodos: Story = {
     const items = await screen.findAllByRole('menuitem');
     await expect(items.map((item) => item.textContent?.trim())).toEqual([
       '새 To-do 추가',
-      '할 일 없이 시작',
+      'To-do 없이 집중',
     ]);
 
-    await userEvent.click(screen.getByRole('menuitem', { name: '할 일 없이 시작' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'To-do 없이 집중' }));
     await expect(args.onSelect).toHaveBeenCalledWith(null);
   },
 };
@@ -89,7 +89,7 @@ export const Loading: Story = {
     const items = within(menu).getAllByRole('menuitem');
     await expect(items.map((item) => item.textContent?.trim())).toEqual([
       '새 To-do 추가',
-      '할 일 없이 시작',
+      'To-do 없이 집중',
     ]);
   },
 };

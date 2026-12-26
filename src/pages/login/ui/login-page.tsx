@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
 import { type OAuthProvider, startSocialLogin } from '@/features/social-login';
+import { readBackTo } from '@/shared/lib';
 import { Logo, toast } from '@/shared/ui';
 
 import { readLoginNotice } from '../model/login-notice';
@@ -12,14 +13,15 @@ export function LoginPage() {
   const navigate = useNavigate();
   const [pendingProvider, setPendingProvider] = useState<OAuthProvider | null>(null);
   const notice = readLoginNotice(location.state);
+  const backTo = readBackTo(location.state);
 
   // 다른 화면이 넘긴 안내(로그인 실패·가입 시간 만료)는 한 번만 보여 주고 지운다.
   // 지우지 않으면 새로고침할 때마다 같은 안내가 다시 뜬다.
   useEffect(() => {
     if (!notice) return;
     toast(notice, { icon: 'info', id: 'login-notice' });
-    void navigate(location.pathname, { replace: true, state: null });
-  }, [notice, location.pathname, navigate]);
+    void navigate(location.pathname, { replace: true, state: backTo ? { backTo } : null });
+  }, [notice, backTo, location.pathname, navigate]);
 
   // 제공자 화면에서 뒤로 가기로 돌아오면 브라우저가 이전 화면을 그대로 복원한다.
   // 그때 버튼이 눌린 채로 남지 않게 되돌린다.
@@ -34,7 +36,7 @@ export function LoginPage() {
   const handleLogin = async (provider: OAuthProvider) => {
     setPendingProvider(provider);
     try {
-      await startSocialLogin(provider);
+      await startSocialLogin(provider, backTo);
     } catch {
       setPendingProvider(null);
       toast('로그인을 시작하지 못했어요. 잠시 후 다시 시도해 주세요', { icon: 'info' });

@@ -3,7 +3,7 @@ import { Navigate, useSearchParams } from 'react-router';
 
 import {
   type OAuthProvider,
-  peekOAuthPurpose,
+  peekOAuthRequest,
   type SocialLoginFailure,
   useSocialLoginCallback,
   useWithdrawalCallback,
@@ -51,23 +51,25 @@ function CallbackStatus({ message }: { message: string }) {
   );
 }
 
-function LoginCallback({ provider }: OAuthCallbackPageProps) {
+type LoginCallbackProps = OAuthCallbackPageProps & { backTo: string | undefined };
+
+function LoginCallback({ provider, backTo }: LoginCallbackProps) {
   const { outcome, failure } = useSocialLoginCallback(provider);
 
   if (outcome === 'SIGNUP_REQUIRED') return <Navigate to="/signup" replace />;
   if (failure) {
     const notice = getFailureNotice(provider, failure);
-    return <Navigate to="/login" replace state={notice ? { notice } : null} />;
+    return <Navigate to="/login" replace state={{ notice, backTo }} />;
   }
   return <CallbackStatus message="로그인하는 중이에요" />;
 }
 
-// 로그인 콜백은 로그인 전에만 처리한다. 이미 로그인했으면(로그인 성공 포함) 홈으로 보낸다.
-function GuestLoginCallback({ provider }: OAuthCallbackPageProps) {
+// 로그인 콜백은 로그인 전에만 처리한다. 이미 로그인했으면(로그인 성공 포함) 보던 주소나 홈으로 보낸다.
+function GuestLoginCallback({ provider, backTo }: LoginCallbackProps) {
   const status = useAuthSession((state) => state.status);
   if (status === 'restoring') return <CallbackStatus message="로그인하는 중이에요" />;
-  if (status === 'authenticated') return <Navigate to="/" replace />;
-  return <LoginCallback provider={provider} />;
+  if (status === 'authenticated') return <Navigate to={backTo ?? '/'} replace />;
+  return <LoginCallback provider={provider} backTo={backTo} />;
 }
 
 function WithdrawalCallback({ provider }: OAuthCallbackPageProps) {
@@ -98,8 +100,8 @@ function WithdrawalCallback({ provider }: OAuthCallbackPageProps) {
 export function OAuthCallbackPage({ provider }: OAuthCallbackPageProps) {
   const [searchParams] = useSearchParams();
   // 처리하면 저장된 요청이 지워지므로, 무엇으로 시작한 콜백인지는 처음 열 때 한 번만 본다.
-  const [purpose] = useState(() => peekOAuthPurpose(provider, searchParams));
+  const [request] = useState(() => peekOAuthRequest(provider, searchParams));
 
-  if (purpose === 'withdrawal') return <WithdrawalCallback provider={provider} />;
-  return <GuestLoginCallback provider={provider} />;
+  if (request?.purpose === 'withdrawal') return <WithdrawalCallback provider={provider} />;
+  return <GuestLoginCallback provider={provider} backTo={request?.backTo} />;
 }

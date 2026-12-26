@@ -7,6 +7,7 @@ import {
   type NotificationPanelContentProps,
   NotificationPanelTrigger,
 } from '@/entities/notification';
+import defaultProfileUrl from '@/shared/assets/default-profile.svg';
 import { Avatar, Icon, IconButton, Logo, NavItem } from '@/shared/ui';
 
 import { ProfileMenu, type ProfileMenuProps } from './profile-menu';
@@ -88,7 +89,11 @@ export function Header({
                   </>
                 ) : (
                   <>
-                    <Avatar size="sm" name={profile.nickname} src={avatarSrc} />
+                    <Avatar
+                      size="sm"
+                      name={profile.nickname}
+                      src={avatarSrc ?? defaultProfileUrl}
+                    />
                     <span className="text-label-bold text-text-primary">{profile.nickname}</span>
                   </>
                 )}

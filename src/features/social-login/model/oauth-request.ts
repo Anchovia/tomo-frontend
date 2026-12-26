@@ -1,4 +1,5 @@
 import { OAUTH_CLIENT_ID } from '@/shared/config';
+import { readBackTo } from '@/shared/lib';
 
 import { createCodeChallenge, createCodeVerifier, createOAuthState } from './pkce';
 
@@ -12,9 +13,13 @@ const PENDING_REQUEST_KEY = 'tomo.oauthRequest';
 const PENDING_REQUEST_TTL_MS = 10 * 60 * 1000;
 
 // Google만 PKCE를 쓴다. 백엔드가 Kakao 토큰 교환에는 verifier를 보내지 않기 때문이다.
-type PendingOAuthRequest = { state: string; expiresAt: number; purpose: OAuthPurpose } & (
-  { provider: 'google'; codeVerifier: string } | { provider: 'kakao'; codeVerifier: null }
-);
+type PendingOAuthRequest = {
+  state: string;
+  expiresAt: number;
+  purpose: OAuthPurpose;
+  // 로그인한 뒤 돌아갈 주소. 없으면 홈으로 간다.
+  backTo?: string;
+} & ({ provider: 'google'; codeVerifier: string } | { provider: 'kakao'; codeVerifier: null });
 
 /** 콜백을 처리할 수 없는 이유. 이때는 인가 코드를 서버로 보내지 않는다. */
 export type OAuthCallbackFailure =
@@ -73,11 +78,12 @@ async function buildAuthorizeUrl(request: PendingOAuthRequest) {
 }
 
 // state·codeVerifier는 이 탭의 sessionStorage에 두고 콜백에서 한 번만 꺼내 쓴다.
-async function startOAuth(provider: OAuthProvider, purpose: OAuthPurpose) {
+async function startOAuth(provider: OAuthProvider, purpose: OAuthPurpose, backTo?: string) {
   const common = {
     state: createOAuthState(),
     expiresAt: Date.now() + PENDING_REQUEST_TTL_MS,
     purpose,
+    backTo,
   };
   const request: PendingOAuthRequest =
     provider === 'google'
@@ -88,9 +94,9 @@ async function startOAuth(provider: OAuthProvider, purpose: OAuthPurpose) {
   window.location.assign(url);
 }
 
-/** 소셜 로그인 화면으로 이동한다. */
-export function startSocialLogin(provider: OAuthProvider) {
-  return startOAuth(provider, 'login');
+/** 소셜 로그인 화면으로 이동한다. backTo는 로그인한 뒤 돌아갈 주소다. */
+export function startSocialLogin(provider: OAuthProvider, backTo?: string) {
+  return startOAuth(provider, 'login', backTo);
 }
 
 /**
@@ -133,20 +139,20 @@ function parsePendingRequest(raw: string): PendingOAuthRequest | null {
 }
 
 /**
- * 콜백이 어떤 목적으로 시작한 요청인지 본다. 저장된 요청을 지우지 않는다.
+ * 콜백이 어떤 목적으로 시작한 요청이고 끝나면 어디로 돌아갈지 본다. 저장된 요청을 지우지 않는다.
  * 이 탭에서 시작한 요청과 state가 맞지 않으면 null.
  * 시간이 지난 요청도 목적은 알려 준다. 탈퇴로 시작했는데 늦게 돌아온 경우,
  * 로그인 콜백으로 넘어가 아무 안내 없이 홈으로 가지 않고 탈퇴 실패로 안내하기 위해서다.
  */
-export function peekOAuthPurpose(
+export function peekOAuthRequest(
   provider: OAuthProvider,
   searchParams: URLSearchParams,
-): OAuthPurpose | null {
+): { purpose: OAuthPurpose; backTo: string | undefined } | null {
   const raw = sessionStorage.getItem(PENDING_REQUEST_KEY);
   const pending = raw ? parsePendingRequest(raw) : null;
   const state = searchParams.get('state');
   if (!pending || pending.provider !== provider || !state || state !== pending.state) return null;
-  return pending.purpose;
+  return { purpose: pending.purpose, backTo: readBackTo(pending) };
 }
 
 /**

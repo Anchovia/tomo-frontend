@@ -1,4 +1,4 @@
-import { type FormEvent, useCallback, useEffect, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import {
@@ -38,6 +38,7 @@ const NO_AGREEMENTS: Record<AgreementKey, boolean> = {
 
 const NICKNAME_RULE = '2~12자, 한글·영문·숫자만 쓸 수 있어요.';
 const SIGNUP_EXPIRED_NOTICE = '가입 시간이 지났어요. 다시 로그인해 주세요';
+const SIGNUP_UNCONFIRMED_NOTICE = '이미 가입됐을 수 있어요. 다시 로그인해 주세요';
 const IMAGE_ERROR_CODES: readonly string[] = [
   'INVALID_IMAGE_FILE',
   'IMAGE_FILE_TOO_LARGE',
@@ -99,8 +100,11 @@ export function SignupPage() {
   const nickname = normalizeNickname(nicknameInput);
   const nicknameValid = isValidNickname(nickname);
 
+  const signupUnconfirmed = useRef(false);
+
   const goLoginExpired = useCallback(() => {
-    void navigate('/login', { replace: true, state: { notice: SIGNUP_EXPIRED_NOTICE } });
+    const notice = signupUnconfirmed.current ? SIGNUP_UNCONFIRMED_NOTICE : SIGNUP_EXPIRED_NOTICE;
+    void navigate('/login', { replace: true, state: { notice } });
   }, [navigate]);
 
   const checkedStatus = useNicknameAvailability(nickname, nicknameValid, goLoginExpired);
@@ -152,6 +156,7 @@ export function SignupPage() {
           if (code && IMAGE_ERROR_CODES.includes(code))
             return setPhotoError(code as ImageErrorCode);
           const mayBeRegistered = code === null || code === 'INTERNAL_SERVER_ERROR';
+          if (mayBeRegistered) signupUnconfirmed.current = true;
           toast(
             mayBeRegistered
               ? '가입됐는지 확인하지 못했어요. 잠시 후 다시 시도해 주세요'

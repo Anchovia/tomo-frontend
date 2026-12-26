@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 
 import { Button } from './button';
@@ -73,5 +74,42 @@ export const FocusAndEscape: Story = {
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     await expect(trigger).toHaveFocus();
+  },
+};
+
+/** `DialogTrigger` 없이 `open`으로 열어도 닫으면 열었던 버튼으로 포커스가 돌아간다 */
+export const ReturnsFocusWithoutTrigger: Story = {
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>세션 설정 열기</Button>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogContent aria-describedby={undefined}>
+            <DialogTitle>세션 설정</DialogTitle>
+          </DialogContent>
+        </Dialog>
+      </>
+    );
+  },
+  play: async ({ canvas }) => {
+    const opener = canvas.getByRole('button', { name: '세션 설정 열기' });
+    await userEvent.click(opener);
+    await screen.findByRole('dialog', { name: '세션 설정' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(opener).toHaveFocus());
+  },
+};
+
+/** macOS Safari처럼 클릭한 버튼이 포커스를 받지 않아도 그 버튼으로 돌아간다 */
+export const ReturnsFocusToUnfocusedOpener: Story = {
+  ...ReturnsFocusWithoutTrigger,
+  play: async ({ canvas }) => {
+    const opener = canvas.getByRole('button', { name: '세션 설정 열기' });
+    opener.click();
+    await expect(opener).not.toHaveFocus();
+    await screen.findByRole('dialog', { name: '세션 설정' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(opener).toHaveFocus());
   },
 };

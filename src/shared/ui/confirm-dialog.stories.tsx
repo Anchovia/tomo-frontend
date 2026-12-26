@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 import { expect, fn, screen, userEvent, waitFor } from 'storybook/test';
 
 import { Button } from './button';
@@ -97,5 +98,25 @@ export const StaysOpenOnFailure: Story = {
     await waitFor(() => expect(screen.getByRole('button', { name: '종료하기' })).toBeEnabled());
     await expect(screen.getByRole('alertdialog')).toBeInTheDocument();
     await expect(args.onConfirm).toHaveBeenCalledTimes(1);
+  },
+};
+
+/** `trigger` 없이 `open`으로 열어도 닫으면 열었던 버튼으로 포커스가 돌아간다 */
+export const ReturnsFocusWithoutTrigger: Story = {
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>집중 종료</Button>
+        <ConfirmDialog {...args} trigger={undefined} open={open} onOpenChange={setOpen} />
+      </>
+    );
+  },
+  play: async ({ canvas }) => {
+    const opener = canvas.getByRole('button', { name: '집중 종료' });
+    await userEvent.click(opener);
+    await screen.findByRole('alertdialog');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(opener).toHaveFocus());
   },
 };

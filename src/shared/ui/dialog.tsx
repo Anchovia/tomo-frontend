@@ -10,6 +10,7 @@ import {
   dialogOverlayClass,
   dialogTitleClass,
 } from './dialog-styles';
+import { useReturnFocus } from './use-return-focus';
 
 export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
@@ -17,11 +18,29 @@ export const DialogClose = DialogPrimitive.Close;
 
 export type DialogContentProps = ComponentProps<typeof DialogPrimitive.Content>;
 
-export function DialogContent({ className, ...props }: DialogContentProps) {
+export function DialogContent({
+  className,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
+  ...props
+}: DialogContentProps) {
+  const { rememberOpener, returnFocus } = useReturnFocus();
+
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className={dialogOverlayClass}>
-        <DialogPrimitive.Content className={cn(dialogContentClass, className)} {...props} />
+        <DialogPrimitive.Content
+          className={cn(dialogContentClass, className)}
+          onOpenAutoFocus={(event) => {
+            rememberOpener();
+            onOpenAutoFocus?.(event);
+          }}
+          onCloseAutoFocus={(event) => {
+            onCloseAutoFocus?.(event);
+            returnFocus(event);
+          }}
+          {...props}
+        />
       </DialogPrimitive.Overlay>
     </DialogPrimitive.Portal>
   );

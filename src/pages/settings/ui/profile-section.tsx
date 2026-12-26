@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 
 import {
   canBecomeValidNickname,
+  getNicknameFormatError,
   isValidNickname,
   type MyProfile,
   normalizeNickname,
@@ -37,16 +38,15 @@ type NicknameRejection = { nickname: string; reason: 'taken' | 'forbidden' };
 
 const REJECTION_MESSAGE: Record<NicknameRejection['reason'], string> = {
   taken: '이미 사용 중인 닉네임이에요.',
-  forbidden: '사용할 수 없는 닉네임이에요. 다른 닉네임을 입력해 주세요.',
+  forbidden: '사용할 수 없는 닉네임이에요.',
 };
 
 function getNicknameField(nickname: string, rejection: NicknameRejection | null) {
   if (rejection?.nickname === nickname) {
     return { status: 'error', helper: REJECTION_MESSAGE[rejection.reason] } as const;
   }
-  if (nickname !== '' && !isValidNickname(nickname)) {
-    return { status: 'error', helper: NICKNAME_RULE } as const;
-  }
+  const formatError = getNicknameFormatError(nickname);
+  if (formatError) return { status: 'error', helper: formatError } as const;
   return { status: 'default', helper: NICKNAME_RULE } as const;
 }
 
@@ -60,11 +60,16 @@ function ProfileForm({ profile }: { profile: MyProfile }) {
   const [photoError, setPhotoError] = useState<ImageErrorCode>();
 
   const nickname = normalizeNickname(draft ?? profile.nickname);
-  const nicknameField = getNicknameField(nickname, rejection);
+  const nicknameValid = isValidNickname(nickname);
+  // 한글을 조합하는 중에는 완성될 수 있는 글자를 오류로 보지 않는다.
+  const isTypingNickname = composing && canBecomeValidNickname(nickname) && !nicknameValid;
+  const nicknameField = isTypingNickname
+    ? ({ status: 'default', helper: NICKNAME_RULE } as const)
+    : getNicknameField(nickname, rejection);
   // 사진과 닉네임을 동시에 바꾸면 서버가 409로 거절할 수 있어 한 번에 하나만 보낸다.
   const busy = updatePhoto.isPending || updateNickname.isPending;
   const canSave =
-    nickname !== profile.nickname && nicknameField.status !== 'error' && nickname !== '' && !busy;
+    nickname !== profile.nickname && nicknameValid && nicknameField.status !== 'error' && !busy;
 
   const handlePhotoError = (error: unknown) => {
     const code = isApiError(error) ? error.code : null;
@@ -128,11 +133,7 @@ function ProfileForm({ profile }: { profile: MyProfile }) {
           onChange={(event) => setDraft(event.target.value)}
           onCompositionStart={() => setComposing(true)}
           onCompositionEnd={() => setComposing(false)}
-          status={
-            composing && canBecomeValidNickname(nickname) && !isValidNickname(nickname)
-              ? 'default'
-              : nicknameField.status
-          }
+          status={nicknameField.status}
           helper={nicknameField.helper}
           disabled={updateNickname.isPending}
           autoComplete="nickname"

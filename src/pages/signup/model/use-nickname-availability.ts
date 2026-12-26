@@ -3,12 +3,12 @@ import { useEffect, useState } from 'react';
 import { isApiError } from '@/shared/api';
 
 import { useCheckNickname } from '../api/signup-api';
-import type { NicknameStatus } from './nickname';
+import type { NicknameCheckStatus } from './nickname';
 
 // 입력을 멈춘 뒤 이만큼 지나면 확인한다. 글자마다 요청하지 않기 위해서다.
 const CHECK_DELAY_MS = 500;
 
-type CheckResult = { nickname: string; status: Exclude<NicknameStatus, 'checking'> };
+type CheckResult = { nickname: string; status: Exclude<NicknameCheckStatus, 'checking'> };
 
 /**
  * 형식이 맞는 닉네임을 입력이 멈추면 서버에 확인한다.
@@ -19,7 +19,7 @@ export function useNicknameAvailability(
   nickname: string,
   enabled: boolean,
   onSignupExpired: () => void,
-): NicknameStatus {
+): NicknameCheckStatus {
   const { mutateAsync: checkNickname } = useCheckNickname();
   const [result, setResult] = useState<CheckResult | null>(null);
 

@@ -18,7 +18,7 @@ export function SocialButton({ provider, loading = false, onClick }: SocialButto
       onClick={onClick}
       disabled={loading}
       className={cn(
-        'flex h-[52px] w-full cursor-pointer items-center justify-center gap-8 rounded-md text-body-bold',
+        'flex h-[60px] w-full cursor-pointer items-center justify-center gap-8 rounded-md text-body-bold',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus',
         provider === 'kakao'
           ? 'bg-brand-kakao text-brand-kakao-text'

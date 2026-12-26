@@ -25,7 +25,13 @@ export function ProfilePhoto({
   const inputRef = useRef<HTMLInputElement>(null);
   const latestFile = useRef<File | null>(null);
   const [checkError, setCheckError] = useState<ImageErrorCode | null>(null);
+  const [prevUploading, setPrevUploading] = useState(uploading);
   const errorCode = checkError ?? error;
+
+  if (uploading !== prevUploading) {
+    setPrevUploading(uploading);
+    if (uploading) setCheckError(null);
+  }
 
   const handleChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];

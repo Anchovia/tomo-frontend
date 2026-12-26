@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
 import {
@@ -51,12 +51,12 @@ function getNicknameField(nickname: string, rejection: NicknameRejection | null)
 }
 
 function ProfileForm({ profile }: { profile: MyProfile }) {
-  const updatePhoto = useUpdateProfile();
-  const updateNickname = useUpdateProfile();
+  const updateProfile = useUpdateProfile();
   // 사용자가 고치기 전에는 서버의 닉네임을 그대로 보여 준다.
   const [draft, setDraft] = useState<string | null>(null);
   const [composing, setComposing] = useState(false);
   const [rejection, setRejection] = useState<NicknameRejection | null>(null);
+  const [photo, setPhoto] = useState<{ file: File; url: string } | 'reset' | null>(null);
   const [photoError, setPhotoError] = useState<ImageErrorCode>();
 
   const nickname = normalizeNickname(draft ?? profile.nickname);
@@ -66,49 +66,55 @@ function ProfileForm({ profile }: { profile: MyProfile }) {
   const nicknameField = isTypingNickname
     ? ({ status: 'default', helper: NICKNAME_RULE } as const)
     : getNicknameField(nickname, rejection);
-  // 사진과 닉네임을 동시에 바꾸면 서버가 409로 거절할 수 있어 한 번에 하나만 보낸다.
-  const busy = updatePhoto.isPending || updateNickname.isPending;
+  const nicknameChanged = nickname !== profile.nickname;
+  const isSaving = updateProfile.isPending;
   const canSave =
-    nickname !== profile.nickname && nicknameValid && nicknameField.status !== 'error' && !busy;
+    (nicknameChanged || photo !== null) &&
+    nicknameValid &&
+    nicknameField.status !== 'error' &&
+    !isSaving;
 
-  const handlePhotoError = (error: unknown) => {
-    const code = isApiError(error) ? error.code : null;
-    if (code && IMAGE_ERROR_CODES.includes(code)) return setPhotoError(code as ImageErrorCode);
-    toast('사진을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요', { icon: 'info' });
-  };
+  useEffect(() => {
+    if (!photo || photo === 'reset') return;
+    return () => URL.revokeObjectURL(photo.url);
+  }, [photo]);
 
   const handleSelectPhoto = (file: File) => {
     setPhotoError(undefined);
-    updatePhoto.mutate(
-      { file },
-      { onSuccess: () => toast('프로필 사진을 바꿨어요'), onError: handlePhotoError },
-    );
+    setPhoto({ file, url: URL.createObjectURL(file) });
   };
 
   const handleRemovePhoto = () => {
     setPhotoError(undefined);
-    updatePhoto.mutate(
-      { resetProfileImage: true },
-      { onSuccess: () => toast('기본 이미지로 바꿨어요'), onError: handlePhotoError },
-    );
+    setPhoto(photo ? null : 'reset');
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canSave) return;
-    updateNickname.mutate(
-      { nickname },
+    setPhotoError(undefined);
+    const nextNickname = nicknameChanged ? nickname : undefined;
+    updateProfile.mutate(
+      photo === 'reset'
+        ? { nickname: nextNickname, resetProfileImage: true }
+        : photo
+          ? { nickname: nextNickname, file: photo.file }
+          : { nickname },
       {
-        // 성공 처리 전에 내 프로필을 다시 받아 오므로, 입력값을 비우면 새 닉네임이 보인다.
+        // 성공 처리 전에 내 프로필을 다시 받아 오므로, 입력값을 비우면 새 프로필이 보인다.
         onSuccess: () => {
           setDraft(null);
-          toast('닉네임을 저장했어요');
+          setPhoto((current) => (current === photo ? null : current));
+          toast('변경사항을 저장했어요');
         },
         onError: (error) => {
           const code = isApiError(error) ? error.code : null;
           if (code === 'DUPLICATE_NICKNAME') return setRejection({ nickname, reason: 'taken' });
-          if (code === 'INVALID_REQUEST') return setRejection({ nickname, reason: 'forbidden' });
-          toast('닉네임을 저장하지 못했어요. 잠시 후 다시 시도해 주세요', { icon: 'info' });
+          if (code === 'INVALID_REQUEST' && nicknameChanged)
+            return setRejection({ nickname, reason: 'forbidden' });
+          if (code && IMAGE_ERROR_CODES.includes(code))
+            return setPhotoError(code as ImageErrorCode);
+          toast('변경사항을 저장하지 못했어요. 잠시 후 다시 시도해 주세요', { icon: 'info' });
         },
       },
     );
@@ -121,8 +127,8 @@ function ProfileForm({ profile }: { profile: MyProfile }) {
       <form noValidate onSubmit={handleSubmit} className="contents">
         <ProfilePhoto
           nickname={profile.nickname}
-          src={profile.profileImageUrl}
-          uploading={busy}
+          src={photo === 'reset' ? null : (photo?.url ?? profile.profileImageUrl)}
+          uploading={isSaving}
           error={photoError}
           onSelect={handleSelectPhoto}
           onRemove={handleRemovePhoto}
@@ -135,7 +141,7 @@ function ProfileForm({ profile }: { profile: MyProfile }) {
           onCompositionEnd={() => setComposing(false)}
           status={nicknameField.status}
           helper={nicknameField.helper}
-          disabled={updateNickname.isPending}
+          disabled={isSaving}
           autoComplete="nickname"
           className="w-[480px] max-w-full"
         />
@@ -161,7 +167,7 @@ function ProfileForm({ profile }: { profile: MyProfile }) {
             type="submit"
             variant="primary"
             disabled={!canSave}
-            aria-busy={updateNickname.isPending || undefined}
+            aria-busy={isSaving || undefined}
           >
             변경사항 저장
           </Button>

@@ -39,6 +39,12 @@ export function ProfilePhoto({
     if (!code) onSelect(file);
   };
 
+  const handleRemove = () => {
+    latestFile.current = null;
+    setCheckError(null);
+    onRemove();
+  };
+
   return (
     <div className="flex items-center gap-24">
       {/* 사진이 없으면 가입 후 서버가 쓰는 기본 토마토 이미지를 미리 보여 준다. */}
@@ -49,7 +55,7 @@ export function ProfilePhoto({
           icon={src ? 'close' : 'plus'}
           aria-label={src ? '사진 삭제' : '사진 추가'}
           disabled={uploading}
-          onClick={src ? onRemove : () => inputRef.current?.click()}
+          onClick={src ? handleRemove : () => inputRef.current?.click()}
           className="absolute -right-4 bottom-0 size-32 shadow-card"
         />
       </div>

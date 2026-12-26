@@ -9,7 +9,7 @@ import {
   PRIVACY_CONSENT_DOCUMENT,
   TERMS_DOCUMENT,
 } from '@/entities/policy';
-import { isValidNickname, normalizeNickname } from '@/entities/user';
+import { canBecomeValidNickname, isValidNickname, normalizeNickname } from '@/entities/user';
 import { type ImageErrorCode, ProfilePhoto } from '@/features/profile-photo';
 import { isApiError } from '@/shared/api';
 import { AgreementRow, Button, Input, PolicyViewer, toast } from '@/shared/ui';
@@ -184,7 +184,11 @@ export function SignupPage() {
           }}
           onCompositionStart={() => setComposing(true)}
           onCompositionEnd={() => setComposing(false)}
-          status={composing && !nicknameValid ? 'default' : nicknameField.status}
+          status={
+            composing && canBecomeValidNickname(nickname) && !nicknameValid
+              ? 'default'
+              : nicknameField.status
+          }
           helper={nicknameField.helper}
           disabled={isSubmitting}
           autoComplete="nickname"

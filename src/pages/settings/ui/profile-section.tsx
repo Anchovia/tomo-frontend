@@ -2,6 +2,7 @@ import { type FormEvent, useState } from 'react';
 import { Link } from 'react-router';
 
 import {
+  canBecomeValidNickname,
   isValidNickname,
   type MyProfile,
   normalizeNickname,
@@ -127,7 +128,11 @@ function ProfileForm({ profile }: { profile: MyProfile }) {
           onChange={(event) => setDraft(event.target.value)}
           onCompositionStart={() => setComposing(true)}
           onCompositionEnd={() => setComposing(false)}
-          status={composing && !isValidNickname(nickname) ? 'default' : nicknameField.status}
+          status={
+            composing && canBecomeValidNickname(nickname) && !isValidNickname(nickname)
+              ? 'default'
+              : nicknameField.status
+          }
           helper={nicknameField.helper}
           disabled={updateNickname.isPending}
           autoComplete="nickname"

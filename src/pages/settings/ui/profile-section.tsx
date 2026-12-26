@@ -2,6 +2,7 @@ import { type FormEvent, useState } from 'react';
 import { Link } from 'react-router';
 
 import {
+  canBecomeValidNickname,
   isValidNickname,
   type MyProfile,
   normalizeNickname,
@@ -54,6 +55,7 @@ function ProfileForm({ profile }: { profile: MyProfile }) {
   const updateNickname = useUpdateProfile();
   // 사용자가 고치기 전에는 서버의 닉네임을 그대로 보여 준다.
   const [draft, setDraft] = useState<string | null>(null);
+  const [composing, setComposing] = useState(false);
   const [rejection, setRejection] = useState<NicknameRejection | null>(null);
   const [photoError, setPhotoError] = useState<ImageErrorCode>();
 
@@ -124,7 +126,13 @@ function ProfileForm({ profile }: { profile: MyProfile }) {
           label="닉네임"
           value={draft ?? profile.nickname}
           onChange={(event) => setDraft(event.target.value)}
-          status={nicknameField.status}
+          onCompositionStart={() => setComposing(true)}
+          onCompositionEnd={() => setComposing(false)}
+          status={
+            composing && canBecomeValidNickname(nickname) && !isValidNickname(nickname)
+              ? 'default'
+              : nicknameField.status
+          }
           helper={nicknameField.helper}
           disabled={updateNickname.isPending}
           autoComplete="nickname"

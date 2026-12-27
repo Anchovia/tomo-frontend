@@ -3,6 +3,11 @@ import { startOfDay } from '@/shared/lib';
 
 const DAY_MS = 86_400_000;
 
+// 캐시에 있는 배열이 바뀌지 않도록 복사한 뒤 정렬한다.
+export function sortByStartedAt(sessions: FocusSessionListItem[]) {
+  return [...sessions].sort((a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt));
+}
+
 export type TimelineSegment = {
   sessionId: string;
   result: FocusRecordResult;

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent } from 'storybook/test';
+import { expect, fn, userEvent, waitFor } from 'storybook/test';
 
 import { ReflectionForm } from './reflection-form';
 
@@ -36,6 +36,50 @@ export const OtherDistraction: Story = {
     await expect(canvas.getByRole('textbox', { name: '기타 방해요소' })).toBeInTheDocument();
   },
 };
+
+const checkTextLimit =
+  (character: string): Story['play'] =>
+  async ({ canvas, args }) => {
+    await userEvent.click(canvas.getByRole('radio', { name: '4' }));
+    await userEvent.click(canvas.getByRole('button', { name: '기타' }));
+    const [other, comment] = canvas.getAllByRole('textbox');
+
+    const save = async (otherLength: number, commentLength: number) => {
+      await userEvent.clear(other);
+      await userEvent.paste(character.repeat(otherLength));
+      await userEvent.clear(comment);
+      await userEvent.paste(character.repeat(commentLength));
+      await userEvent.click(canvas.getByRole('button', { name: '회고 저장' }));
+    };
+
+    const expectError = (count: number, focused: HTMLElement) =>
+      waitFor(() => {
+        expect(canvas.getAllByText('500자 이내로 입력해 주세요.')).toHaveLength(count);
+        expect(focused).toHaveFocus();
+      });
+
+    await save(501, 501);
+    await expectError(2, other);
+    await save(501, 500);
+    await expectError(1, other);
+    await save(500, 501);
+    await expectError(1, comment);
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+
+    await save(500, 500);
+    await waitFor(() => expect(args.onSubmit).toHaveBeenCalledTimes(1));
+    await expect(args.onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        otherDistraction: character.repeat(500),
+        comment: character.repeat(500),
+      }),
+      expect.anything(),
+    );
+  };
+
+export const TextLimitEmoji: Story = { play: checkTextLimit('🔥') };
+
+export const TextLimitKorean: Story = { play: checkTextLimit('가') };
 
 export const Edit: Story = {
   args: {

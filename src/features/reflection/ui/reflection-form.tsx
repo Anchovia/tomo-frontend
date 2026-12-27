@@ -30,6 +30,7 @@ export function ReflectionForm({ mode, defaultValues, onSubmit, onCancel }: Refl
     defaultValues: defaultValues ?? EMPTY_REFLECTION_FORM,
   });
   const distractions = useWatch({ control, name: 'distractions' });
+  const otherDistractionField = register('otherDistraction');
 
   return (
     <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-24">
@@ -91,18 +92,24 @@ export function ReflectionForm({ mode, defaultValues, onSubmit, onCancel }: Refl
           )}
         />
         {distractions.includes('기타') && (
-          <Input aria-label="기타 방해요소" maxLength={500} {...register('otherDistraction')} />
+          <Input
+            aria-label="기타 방해요소"
+            status={errors.otherDistraction ? 'error' : 'default'}
+            helper={errors.otherDistraction?.message}
+            {...otherDistractionField}
+          />
         )}
       </div>
 
       <Input
         label="한 줄 회고"
+        status={errors.comment ? 'error' : 'default'}
         helper={
-          mode === 'edit' && defaultValues
+          errors.comment?.message ??
+          (mode === 'edit' && defaultValues
             ? '집중 기록(시간)은 고칠 수 없고, 회고만 고칠 수 있어요.'
-            : undefined
+            : undefined)
         }
-        maxLength={500}
         {...register('comment')}
       />
 

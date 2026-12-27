@@ -19,6 +19,7 @@ export { startOfDay } from './calendar-date';
 export type { PeriodUnit } from './calendar-period';
 export { formatPeriodLabel, getPeriodRange, isSamePeriod, shiftPeriod } from './calendar-period';
 export { cn } from './cn';
+export { countCharacters } from './count-characters';
 export { useToday } from './use-today';
 export type { WebPushAvailability } from './web-push';
 export {

@@ -6,9 +6,18 @@ import {
   type TodoDetail,
   toTodoReminderAt,
 } from '@/entities/todo';
+import { countCharacters } from '@/shared/lib';
+
+const TITLE_MAX_LENGTH = 200;
 
 export const todoFormSchema = z.object({
-  title: z.string().trim().min(1, '제목을 입력해 주세요.').max(200, '200자 이내로 입력해 주세요.'),
+  title: z
+    .string()
+    .trim()
+    .min(1, '제목을 입력해 주세요.')
+    .refine((title) => countCharacters(title) <= TITLE_MAX_LENGTH, {
+      message: `${TITLE_MAX_LENGTH}자 이내로 입력해 주세요.`,
+    }),
   categoryName: z.string().min(1, '카테고리를 선택해 주세요.'),
   priority: z.enum(['HIGH', 'MEDIUM', 'LOW']),
   dueDate: z.string().min(1, '마감일을 선택해 주세요.'),

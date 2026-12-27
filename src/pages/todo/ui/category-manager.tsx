@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 
 import { Category } from '@/entities/todo';
 import { cn } from '@/shared/lib';
-import { Button, ConfirmDialog, Input } from '@/shared/ui';
+import { Button, ConfirmDialog, EmptyState, Input } from '@/shared/ui';
 
 import {
   CATEGORY_NAME_MAX_LENGTH,
@@ -17,6 +17,8 @@ import { CategoryRowEditor } from './category-row-editor';
 
 export type CategoryManagerProps = {
   categories: Category[];
+  status?: 'loading' | 'error' | 'ready';
+  onRetry?: () => void;
   onAdd: (name: string) => Promise<void> | void;
   onRename: (category: Category, name: string) => Promise<void> | void;
   onDelete: (category: Category) => Promise<void> | void;
@@ -25,6 +27,8 @@ export type CategoryManagerProps = {
 
 export function CategoryManager({
   categories,
+  status = 'ready',
+  onRetry,
   onAdd,
   onRename,
   onDelete,
@@ -82,6 +86,15 @@ export function CategoryManager({
           </Button>
         </div>
       </form>
+
+      {status === 'error' && (
+        <EmptyState
+          role="alert"
+          icon="info"
+          title="카테고리를 불러오지 못했어요"
+          action={onRetry && <Button onClick={onRetry}>다시 시도</Button>}
+        />
+      )}
 
       {categories.length > 0 && (
         <ul

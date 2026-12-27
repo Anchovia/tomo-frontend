@@ -38,6 +38,7 @@ export function Avatar({
   ...props
 }: AvatarProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  if (failedSrc && failedSrc !== src) setFailedSrc(null);
   const initial = Array.from(name.trim())[0] ?? '';
 
   return (

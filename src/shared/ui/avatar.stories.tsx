@@ -57,6 +57,10 @@ export const BrokenImage: Story = {
 export const WithImage: Story = {
   args: { src: sampleImage, size: 'lg' },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('img', { name: '토모' }).tagName).toBe('IMG');
+    await waitFor(() =>
+      expect(
+        canvas.getByRole<HTMLImageElement>('img', { name: '토모' }).naturalWidth,
+      ).toBeGreaterThan(0),
+    );
   },
 };

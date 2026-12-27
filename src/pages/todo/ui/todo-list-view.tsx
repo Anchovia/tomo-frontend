@@ -129,7 +129,7 @@ export function TodoListView() {
     if (!todosQuery.data || (view.type === 'CATEGORY' && !categoriesQuery.data)) {
       return <TodoListSkeleton />;
     }
-    if (todos.length === 0) {
+    if (sections.length === 0) {
       return (
         <EmptyState
           icon="calendar"

@@ -62,7 +62,11 @@ export function useAllTodos(params: Omit<TodoListParams, 'page'> = {}) {
     queryKey: [...todoQueryKeys.list(params), 'all'],
     queryFn: () => getAllTodos(params),
     enabled: authenticated,
-    placeholderData: keepPreviousData,
+    // 정렬만 바뀌면 이전 목록을 유지하고, 오늘·예정·전체를 오갈 때는 다른 목록이 남지 않게 비운다
+    placeholderData: (previousData, previousQuery) => {
+      const previousParams = previousQuery?.queryKey[2] as TodoListParams | undefined;
+      return previousParams?.status === params.status ? previousData : undefined;
+    },
     retry,
   });
 }

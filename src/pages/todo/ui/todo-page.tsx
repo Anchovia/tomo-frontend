@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Outlet, useLocation, useMatch, useNavigate, useSearchParams } from 'react-router';
 
-import { Category, useCategories, useTodos } from '@/entities/todo';
+import { Category, Todo, useAllTodos, useCategories, useTodos } from '@/entities/todo';
 
 import {
   getCategoryErrorMessage,
@@ -15,10 +15,13 @@ import {
   parseTodoView,
   type TodoListView as TodoListViewType,
   type TodoView,
+  toTodoListParams,
   toTodoSearch,
 } from '../model/todo-view';
 import { CategoryManagerDialog } from './category-manager-dialog';
 import { TodoSidebar } from './todo-sidebar';
+
+const countRemaining = (todos?: Todo[]) => todos?.filter((todo) => !todo.completed).length;
 
 export function TodoPage() {
   const navigate = useNavigate();
@@ -30,8 +33,12 @@ export function TodoPage() {
   const sidebarView: TodoView =
     isCalendar || isFromCalendar(location.state) ? { type: 'CALENDAR' } : view;
 
-  const todayCount = useTodos({ status: 'TODAY', size: 1 }).data?.totalElements;
-  const expectedCount = useTodos({ status: 'EXPECTED', size: 1 }).data?.totalElements;
+  const todayCount = countRemaining(
+    useAllTodos(toTodoListParams({ type: 'TODAY' }, 'LATEST')).data?.todo,
+  );
+  const expectedCount = countRemaining(
+    useAllTodos(toTodoListParams({ type: 'EXPECTED' }, 'LATEST')).data?.todo,
+  );
   const allCount = useTodos({ size: 1 }).data?.totalElements;
   const categoriesQuery = useCategories();
   const categories = categoriesQuery.data ?? [];

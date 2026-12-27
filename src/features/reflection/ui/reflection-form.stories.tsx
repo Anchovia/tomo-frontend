@@ -37,6 +37,30 @@ export const OtherDistraction: Story = {
   },
 };
 
+export const TextLimit: Story = {
+  play: async ({ canvas, args }) => {
+    await userEvent.click(canvas.getByRole('radio', { name: '4' }));
+    await userEvent.click(canvas.getByRole('button', { name: '기타' }));
+    const inputs = canvas.getAllByRole('textbox');
+
+    for (const input of inputs) {
+      await userEvent.click(input);
+      await userEvent.paste('🔥'.repeat(501));
+    }
+    await userEvent.click(canvas.getByRole('button', { name: '회고 저장' }));
+    await expect(await canvas.findAllByText('500자 이내로 입력해 주세요.')).toHaveLength(2);
+    await expect(inputs[0]).toHaveFocus();
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+
+    for (const input of inputs) {
+      await userEvent.clear(input);
+      await userEvent.paste('🔥'.repeat(500));
+    }
+    await userEvent.click(canvas.getByRole('button', { name: '회고 저장' }));
+    await expect(args.onSubmit).toHaveBeenCalledTimes(1);
+  },
+};
+
 export const Edit: Story = {
   args: {
     mode: 'edit',

@@ -1,5 +1,7 @@
 import z from 'zod';
 
+import { countCharacters } from '@/shared/lib';
+
 import type { FocusDistraction, FocusReflection } from './focus-reflection';
 
 export const DISTRACTIONS = [
@@ -11,13 +13,23 @@ export const DISTRACTIONS = [
   '기타',
 ] as const;
 
+const TEXT_MAX_LENGTH = 500;
+const TEXT_LENGTH_MESSAGE = `${TEXT_MAX_LENGTH}자 이내로 입력해 주세요.`;
+
 export const reflectionFormSchema = z
   .object({
     focusScore: z.string().min(1, '집중도를 골라 주세요.'),
     distractions: z.array(z.enum(DISTRACTIONS)),
     otherDistraction: z.string(),
-    comment: z.string(),
+    comment: z
+      .string()
+      .refine((text) => countCharacters(text) <= TEXT_MAX_LENGTH, TEXT_LENGTH_MESSAGE),
   })
+  .refine(
+    ({ distractions, otherDistraction }) =>
+      !distractions.includes('기타') || countCharacters(otherDistraction) <= TEXT_MAX_LENGTH,
+    { path: ['otherDistraction'], message: TEXT_LENGTH_MESSAGE },
+  )
   // 기타를 껐다 켜도 입력은 남기고, 제출할 때만 비운다.
   .transform((values) =>
     values.distractions.includes('기타') ? values : { ...values, otherDistraction: '' },

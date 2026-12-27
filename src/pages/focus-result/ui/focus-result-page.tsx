@@ -25,7 +25,7 @@ export function FocusResultPage() {
         />
       );
     }
-    if (sessionQuery.isError) {
+    if (sessionQuery.isError && !sessionQuery.data) {
       return isFocusSessionNotFound(sessionQuery.error) ? (
         <EmptyState
           icon="clock"

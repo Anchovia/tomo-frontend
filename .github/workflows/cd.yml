@@ -4,17 +4,19 @@ on:
   push:
     branches:
       - develop
+      - main
   workflow_dispatch:
 
 concurrency:
-  group: cd-dev
+  group: cd-${{ github.ref_name }}
 
 jobs:
   deploy:
-    name: 🚀 개발 서버 배포
+    name: 🚀 ${{ github.ref_name == 'main' && '운영' || '개발' }} 서버 배포
     # 포크 저장소와 다른 브랜치에서는 배포하지 않는다.
-    if: github.repository == 'tomo-project/frontend' && github.ref == 'refs/heads/develop'
+    if: github.repository == 'tomo-project/frontend' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'main' && 'production' || 'development' }}
     timeout-minutes: 15
     permissions:
       contents: read
@@ -32,11 +34,11 @@ jobs:
       VITE_FIREBASE_VAPID_KEY: ${{ vars.VITE_FIREBASE_VAPID_KEY }}
 
     steps:
-      # 이전 실행을 다시 돌려도 옛 커밋이 최신 배포를 덮지 않게 항상 develop 최신을 받는다.
+      # 이전 실행을 다시 돌려도 옛 커밋이 최신 배포를 덮지 않게 항상 브랜치 최신을 받는다.
       - name: 📥 코드 받기
         uses: actions/checkout@v7
         with:
-          ref: develop
+          ref: ${{ github.ref_name }}
 
       # 값이 비어도 빌드는 성공해서, 막지 않으면 흰 화면이나 로그인 불가 상태로 배포된다.
       - name: 🔎 환경 변수 확인

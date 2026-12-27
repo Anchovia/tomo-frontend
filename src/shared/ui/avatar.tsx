@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Avatar as AvatarPrimitive } from 'radix-ui';
-import type { ComponentProps } from 'react';
+import { type ComponentProps, useState } from 'react';
 
 import { cn } from '../lib/cn';
 
@@ -37,21 +37,24 @@ export function Avatar({
   className,
   ...props
 }: AvatarProps) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const initial = Array.from(name.trim())[0] ?? '';
 
   return (
     <AvatarPrimitive.Root className={cn(avatarVariants({ size }), className)} {...props}>
-      {src && (
-        <AvatarPrimitive.Image
+      {src && src !== failedSrc ? (
+        <img
           src={src}
           alt={name}
           referrerPolicy={referrerPolicy}
+          onError={() => setFailedSrc(src)}
           className="size-full object-cover"
         />
+      ) : (
+        <AvatarPrimitive.Fallback role="img" aria-label={name}>
+          {initial}
+        </AvatarPrimitive.Fallback>
       )}
-      <AvatarPrimitive.Fallback role="img" aria-label={name}>
-        {initial}
-      </AvatarPrimitive.Fallback>
     </AvatarPrimitive.Root>
   );
 }

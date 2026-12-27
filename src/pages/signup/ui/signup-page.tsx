@@ -92,6 +92,7 @@ export function SignupPage() {
   const [agreements, setAgreements] = useState(NO_AGREEMENTS);
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
   const [photoError, setPhotoError] = useState<ImageErrorCode>();
+  const [checkingPhoto, setCheckingPhoto] = useState(false);
   // 닫히는 동안에도 내용이 보이도록 마지막 문서를 남겨 둔다.
   const [viewer, setViewer] = useState<{
     key: AgreementKey;
@@ -138,6 +139,7 @@ export function SignupPage() {
     nicknameStatus !== 'taken' &&
     nicknameStatus !== 'takenOnSubmit' &&
     nicknameStatus !== 'forbidden' &&
+    !checkingPhoto &&
     !isSubmitting;
 
   const handleSelectPhoto = (file: File) => {
@@ -153,6 +155,7 @@ export function SignupPage() {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canSubmit) return;
+    setPhotoError(undefined);
     const wasUnconfirmed = isSignupUnconfirmed();
     setSignupUnconfirmed(true);
     registerProfile.mutate(
@@ -201,6 +204,7 @@ export function SignupPage() {
           error={photoError}
           onSelect={handleSelectPhoto}
           onRemove={handleRemovePhoto}
+          onCheckingChange={setCheckingPhoto}
         />
         <Input
           label={<RequiredLabel>닉네임</RequiredLabel>}

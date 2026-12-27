@@ -12,6 +12,7 @@ export type ProfilePhotoProps = {
   error?: ImageErrorCode;
   onSelect: (file: File) => void;
   onRemove: () => void;
+  onCheckingChange?: (checking: boolean) => void;
 };
 
 export function ProfilePhoto({
@@ -21,11 +22,18 @@ export function ProfilePhoto({
   error,
   onSelect,
   onRemove,
+  onCheckingChange,
 }: ProfilePhotoProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const latestFile = useRef<File | null>(null);
   const [checkError, setCheckError] = useState<ImageErrorCode | null>(null);
+  const [prevUploading, setPrevUploading] = useState(uploading);
   const errorCode = checkError ?? error;
+
+  if (uploading !== prevUploading) {
+    setPrevUploading(uploading);
+    if (uploading) setCheckError(null);
+  }
 
   const handleChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -33,14 +41,17 @@ export function ProfilePhoto({
     event.target.value = '';
     if (!file) return;
     latestFile.current = file;
+    onCheckingChange?.(true);
     const code = await validateImage(file);
     if (latestFile.current !== file) return;
+    onCheckingChange?.(false);
     setCheckError(code);
     if (!code) onSelect(file);
   };
 
   const handleRemove = () => {
     latestFile.current = null;
+    onCheckingChange?.(false);
     setCheckError(null);
     onRemove();
   };

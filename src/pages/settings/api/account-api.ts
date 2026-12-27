@@ -46,8 +46,8 @@ export function useUpdateProfile() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: updateProfile,
-    // 사진과 닉네임 요청이 겹치면 서버가 409로 거절할 수 있다.
-    // 사진 검사가 끝나기 전에 닉네임을 저장하면 버튼 비활성만으로는 막지 못해, 같은 scope로 차례대로 보낸다.
+    // 저장 요청이 겹치면 서버가 409로 거절할 수 있다.
+    // 저장하는 중에 다른 화면에 다녀오면 버튼 비활성만으로는 막지 못해, 같은 scope로 차례대로 보낸다.
     scope: { id: 'update-profile' },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: myProfileQueryKey }),
   });

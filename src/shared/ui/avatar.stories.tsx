@@ -50,14 +50,17 @@ export const Sizes: Story = {
 export const BrokenImage: Story = {
   args: { src: '/not-found.png', size: 'lg' },
   play: async ({ canvas }) => {
-    await expect(await canvas.findByRole('img', { name: '토모' })).toHaveTextContent('토');
+    await waitFor(() => expect(canvas.getByRole('img', { name: '토모' })).toHaveTextContent('토'));
   },
 };
 
 export const WithImage: Story = {
   args: { src: sampleImage, size: 'lg' },
   play: async ({ canvas }) => {
-    // 이미지를 불러오는 동안에는 이니셜이 먼저 보이므로, 이미지로 바뀔 때까지 기다린다.
-    await waitFor(() => expect(canvas.getByRole('img', { name: '토모' }).tagName).toBe('IMG'));
+    await waitFor(() =>
+      expect(
+        canvas.getByRole<HTMLImageElement>('img', { name: '토모' }).naturalWidth,
+      ).toBeGreaterThan(0),
+    );
   },
 };

@@ -7,9 +7,6 @@ on:
       - "🚀 CD"
     types:
       - completed
-    branches:
-      - main
-      - develop
 
 jobs:
   notify:

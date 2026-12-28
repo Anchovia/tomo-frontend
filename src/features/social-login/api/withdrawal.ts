@@ -3,7 +3,12 @@ import { useSearchParams } from 'react-router';
 
 import { apiClient, clearSession, isApiError, useAuthSession } from '@/shared/api';
 
-import { OAuthCallbackError, type OAuthProvider, readOAuthCallback } from '../model/oauth-request';
+import {
+  clearOAuthRequest,
+  OAuthCallbackError,
+  type OAuthProvider,
+  readOAuthCallback,
+} from '../model/oauth-request';
 import type { WithdrawalFailure } from '../model/withdrawal';
 
 async function withdraw(provider: OAuthProvider, callbackParams: URLSearchParams) {
@@ -25,6 +30,7 @@ async function withdraw(provider: OAuthProvider, callbackParams: URLSearchParams
   }
   // 서버가 모든 로그인 세션을 지웠으므로 이 기기의 토큰을 지운다. 세션 번호가 바뀌어 쿼리 캐시·알림도 함께 비워진다.
   clearSession(sessionId);
+  clearOAuthRequest();
 }
 
 function toFailure(error: unknown): WithdrawalFailure {

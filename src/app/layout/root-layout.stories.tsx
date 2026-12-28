@@ -56,10 +56,21 @@ export const KeepSignupInputs: Story = {
   play: async ({ canvas }) => {
     const age = await canvas.findByRole('checkbox', { name: /만 14세 이상/ });
     await userEvent.click(age);
-    window.addEventListener('click', (event) => event.preventDefault(), { once: true });
-    const privacy = canvas.getByRole('link', { name: '개인정보 처리방침' });
-    await userEvent.click(privacy);
-    await expect(privacy).toHaveAttribute('target', '_blank');
+    for (const name of ['이용약관', '개인정보 처리방침']) {
+      let opensNewTab = false;
+      window.addEventListener(
+        'click',
+        (event) => {
+          opensNewTab = !event.defaultPrevented;
+          event.preventDefault();
+        },
+        { once: true },
+      );
+      const link = canvas.getByRole('link', { name });
+      await userEvent.click(link);
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(opensNewTab).toBe(true);
+    }
     await expect(age).toBeChecked();
     await expect(getSignupToken()).toBe('signup-token');
   },

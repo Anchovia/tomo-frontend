@@ -32,7 +32,10 @@ export function RecordDetailPage() {
         />
       );
     }
-    if (sessionQuery.isError) {
+    if (
+      sessionQuery.isError &&
+      (!sessionQuery.data || isFocusSessionNotFound(sessionQuery.error))
+    ) {
       return isFocusSessionNotFound(sessionQuery.error) ? (
         <EmptyState
           icon="clock"

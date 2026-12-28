@@ -4,6 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { expect, screen, userEvent } from 'storybook/test';
 
 import { type FocusSessionDetail, focusSessionQueryKeys } from '@/entities/record';
+import type { FocusReflection } from '@/features/reflection';
 import { apiClient, ApiError, type ApiErrorCode, useAuthSession } from '@/shared/api';
 
 import { RecordDetailPage } from './record-detail-page';
@@ -25,6 +26,14 @@ const session: FocusSessionDetail = {
   todoId: 1,
 };
 
+const reflection: FocusReflection = {
+  sessionId: 's1',
+  focusScore: 2,
+  distractions: [],
+  otherDistraction: null,
+  note: '예전 회고',
+};
+
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: Infinity, retryDelay: 0 } },
 });
@@ -39,6 +48,13 @@ const router = createMemoryRouter(
 const failWith = (status: number, code: ApiErrorCode) => {
   apiClient.defaults.adapter = () =>
     Promise.reject(new ApiError({ status, code, message: '', requestId: '' }));
+};
+
+const respondOnlyTo = (method: string, data: unknown) => {
+  apiClient.defaults.adapter = (config) =>
+    config.method === method
+      ? Promise.resolve({ data, status: 200, statusText: '', headers: {}, config })
+      : Promise.reject(new Error());
 };
 
 const meta = {
@@ -83,6 +99,34 @@ export const RefetchNotFound: Story = {
     failWith(404, 'FOCUS_SESSION_NOT_FOUND');
     await queryClient.refetchQueries();
     await expect(await canvas.findByText('집중 기록을 찾을 수 없어요')).toBeInTheDocument();
+  },
+};
+
+export const RefetchFailedAfterCreate: Story = {
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '회고 작성' }));
+    await userEvent.click(screen.getByRole('radio', { name: '4' }));
+    respondOnlyTo('post', { recordId: 1 });
+    await userEvent.click(screen.getByRole('button', { name: '저장' }));
+    await expect(await canvas.findByText('회고를 불러오지 못했어요.')).toBeInTheDocument();
+  },
+};
+
+export const RefetchFailedAfterUpdate: Story = {
+  beforeEach: () => {
+    queryClient.setQueryData(focusSessionQueryKeys.detail(session.sessionId), {
+      ...session,
+      recordId: 1,
+    });
+    respondOnlyTo('get', reflection);
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: '수정' }));
+    await userEvent.clear(screen.getByRole('textbox', { name: '한 줄 회고' }));
+    await userEvent.type(screen.getByRole('textbox', { name: '한 줄 회고' }), '고친 회고');
+    respondOnlyTo('patch', null);
+    await userEvent.click(screen.getByRole('button', { name: '저장' }));
+    await expect(await canvas.findByText('고친 회고')).toBeInTheDocument();
   },
 };
 

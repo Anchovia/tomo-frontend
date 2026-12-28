@@ -53,7 +53,7 @@ export function MemberHeader() {
   const recent = useNotifications({ page: 0, size: RECENT_NOTIFICATION_COUNT });
   const unread = useLatestUnreadNotification();
   const openNotification = useOpenNotification();
-  const readAllNotifications = useReadAllNotifications();
+  const { readAll, isPending: readingAll } = useReadAllNotifications();
   const startFocusSession = useStartFocusSession();
   const activeFocusSession = useActiveFocusSession();
   const [logoutOpen, setLogoutOpen] = useState(false);
@@ -150,7 +150,8 @@ export function MemberHeader() {
             notificationItem
           );
         })}
-        onReadAll={() => readAllNotifications.mutate(undefined, { onError: readFailed })}
+        onReadAll={() => readAll({ onError: readFailed })}
+        readAllDisabled={readingAll || (unread.isSuccess && unread.data.totalElements === 0)}
         onViewAll={() => navigate('/notifications')}
         onProfile={() => navigate('/settings/profile')}
         onNotificationSettings={() => navigate('/settings/notifications')}

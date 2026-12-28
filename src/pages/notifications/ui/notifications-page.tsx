@@ -46,13 +46,13 @@ export function NotificationsPage() {
     filter === 'unread' ? { read: false, page: 0, size: PAGE_SIZE } : { page: 0, size: PAGE_SIZE },
   );
   const unread = useLatestUnreadNotification();
-  const readAll = useReadAllNotifications();
+  const { readAll, isPending: readingAll } = useReadAllNotifications();
   const openNotification = useOpenNotification();
 
   const unreadCount = unread.data?.totalElements ?? 0;
   const groups = list.data ? groupNotifications(list.data.notification) : [];
   // 안 읽은 개수를 아직 못 받았거나 실패했으면 받아 둔 목록에 안 읽은 알림이 있는지로 정한다.
-  const canReadAll = unread.data
+  const canReadAll = unread.isSuccess
     ? unreadCount > 0
     : (list.data?.notification.some((item) => !item.read) ?? false);
   const loadError = list.isError && (
@@ -80,9 +80,9 @@ export function NotificationsPage() {
         <Button
           variant="ghost"
           icon="check"
-          disabled={!canReadAll || readAll.isPending}
+          disabled={!canReadAll || readingAll}
           onClick={() =>
-            readAll.mutate(undefined, {
+            readAll({
               onError: () =>
                 toast('알림을 읽음 처리하지 못했어요. 다시 시도해 주세요', { icon: 'info' }),
             })

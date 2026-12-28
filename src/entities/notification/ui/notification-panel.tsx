@@ -15,6 +15,7 @@ export type NotificationPanelContentProps = ComponentProps<typeof PopoverPrimiti
   /** error 상태의 다시 시도 버튼. 다시 받는 동안은 loading으로 바뀐다. */
   onRetry?: () => void;
   onReadAll: () => void;
+  readAllDisabled?: boolean;
   onViewAll: () => void;
 };
 
@@ -23,6 +24,7 @@ export function NotificationPanelContent({
   status = 'ready',
   onRetry,
   onReadAll,
+  readAllDisabled = false,
   onViewAll,
   align = 'end',
   sideOffset = 8,
@@ -53,8 +55,9 @@ export function NotificationPanelContent({
           {showReadAll && (
             <button
               type="button"
-              onClick={onReadAll}
-              className="cursor-pointer text-label-bold text-accent-tomato focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"
+              onClick={readAllDisabled ? undefined : onReadAll}
+              aria-disabled={readAllDisabled}
+              className="cursor-pointer text-label-bold text-accent-tomato focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus aria-disabled:cursor-default aria-disabled:text-text-disabled"
             >
               모두 읽음
             </button>

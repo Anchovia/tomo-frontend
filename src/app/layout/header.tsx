@@ -25,6 +25,7 @@ export type HeaderProps = Omit<ProfileMenuProps, 'trigger'> & {
   notificationsStatus?: NotificationPanelContentProps['status'];
   onRetryNotifications?: () => void;
   onReadAll: () => void;
+  readAllDisabled?: boolean;
   onViewAll: () => void;
 };
 
@@ -38,6 +39,7 @@ export function Header({
   notificationsStatus,
   onRetryNotifications,
   onReadAll,
+  readAllDisabled,
   onViewAll,
   ...profile
 }: HeaderProps) {
@@ -68,6 +70,7 @@ export function Header({
               status={notificationsStatus}
               onRetry={onRetryNotifications}
               onReadAll={onReadAll}
+              readAllDisabled={readAllDisabled}
               onViewAll={onViewAll}
             >
               {notifications}

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { myProfileQueryKey } from '@/entities/user';
-import { apiClient, clearSession, useAuthSession } from '@/shared/api';
+import { apiClient, clearSession, isApiError, useAuthSession } from '@/shared/api';
 
 import type { UpdateProfileRequest } from '../model/account';
 
@@ -50,6 +50,13 @@ export function useUpdateProfile() {
     // 저장하는 중에 다른 화면에 다녀오면 버튼 비활성만으로는 막지 못해, 같은 scope로 차례대로 보낸다.
     scope: { id: 'update-profile' },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: myProfileQueryKey }),
+    // 409면 서버의 프로필이 화면과 다를 수 있어 다시 받는다.
+    // 오류 안내가 늦어지지 않게 기다리지는 않는다.
+    onError: (error) => {
+      if (isApiError(error) && error.status === 409) {
+        void queryClient.invalidateQueries({ queryKey: myProfileQueryKey });
+      }
+    },
   });
 }
 

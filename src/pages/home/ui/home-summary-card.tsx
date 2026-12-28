@@ -48,7 +48,7 @@ export function HomeSummaryCard({
     },
     {
       label: '목표 달성률',
-      value: progress?.percent == null ? null : `${progress.percent}%`,
+      value: progress ? (progress.percent === null ? '목표 없음' : `${progress.percent}%`) : null,
       progress: progress?.percent ?? undefined,
       caption: progress
         ? progress.total === 0

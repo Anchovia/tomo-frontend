@@ -1,4 +1,4 @@
-import { type FormEvent, useCallback, useEffect, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import {
@@ -86,6 +86,7 @@ function RequiredLabel({ children }: { children: string }) {
 export function SignupPage() {
   const navigate = useNavigate();
   const registerProfile = useRegisterProfile();
+  const submittingRef = useRef(false);
   // 아직 입력칸을 쓰지 않았으면 null. 처음 열었을 때는 미입력 오류를 보여 주지 않는다.
   const [nicknameInput, setNicknameInput] = useState<string | null>(null);
   const [composing, setComposing] = useState(false);
@@ -154,7 +155,8 @@ export function SignupPage() {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!canSubmit) return;
+    if (!canSubmit || submittingRef.current) return;
+    submittingRef.current = true;
     setPhotoError(undefined);
     const wasUnconfirmed = isSignupUnconfirmed();
     setSignupUnconfirmed(true);
@@ -167,6 +169,7 @@ export function SignupPage() {
       {
         // 성공하면 로그인 상태가 되어 SignupOnly 가드가 홈으로 보낸다.
         onError: (error) => {
+          submittingRef.current = false;
           const code = isApiError(error) ? error.code : null;
           const mayBeRegistered = code === null || code === 'INTERNAL_SERVER_ERROR';
           setSignupUnconfirmed(wasUnconfirmed || mayBeRegistered);

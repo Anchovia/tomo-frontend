@@ -1,6 +1,7 @@
-import { Outlet, useLinkClickHandler, useMatches, useNavigate } from 'react-router';
+import { useEffect } from 'react';
+import { Outlet, useLinkClickHandler, useMatch, useMatches, useNavigate } from 'react-router';
 
-import { useAuthSession } from '@/shared/api';
+import { clearSignupToken, useAuthSession } from '@/shared/api';
 import { Footer } from '@/shared/ui';
 
 import { isAuthFlowHandle, isMaintenanceHandle } from '../routes/route-handle';
@@ -15,9 +16,15 @@ export function RootLayout() {
   const navigate = useNavigate();
   const inAuthFlow = matches.some((match) => isAuthFlowHandle(match.handle));
   const inMaintenance = matches.some((match) => isMaintenanceHandle(match.handle));
+  const inSignup = useMatch('/signup') !== null;
+  const policyTarget = inSignup ? '_blank' : undefined;
   // 헤더 메뉴처럼 새로고침 없이 이동해야 메모리의 AT가 유지된다.
-  const handleTermsClick = useLinkClickHandler('/terms');
-  const handlePrivacyClick = useLinkClickHandler('/privacy');
+  const handleTermsClick = useLinkClickHandler('/terms', { target: policyTarget });
+  const handlePrivacyClick = useLinkClickHandler('/privacy', { target: policyTarget });
+
+  useEffect(() => {
+    if (!inSignup) clearSignupToken();
+  }, [inSignup]);
 
   return (
     <>
@@ -26,7 +33,7 @@ export function RootLayout() {
         <MemberHeader />
       ) : (
         <HeaderGuest
-          homeHref="/"
+          homeHref={inSignup ? '/login' : '/'}
           // 로그인 복구 중에는 버튼을 숨겨 로그인 사용자에게 로그인 버튼이 깜빡이지 않게 한다.
           showActions={status === 'guest' && !inAuthFlow && !inMaintenance}
           onLogin={() => navigate('/login')}
@@ -39,6 +46,7 @@ export function RootLayout() {
       <Footer
         termsHref="/terms"
         privacyHref="/privacy"
+        linkTarget={policyTarget}
         onTermsClick={handleTermsClick}
         onPrivacyClick={handlePrivacyClick}
       />

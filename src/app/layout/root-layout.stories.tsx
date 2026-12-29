@@ -75,3 +75,24 @@ export const KeepSignupInputs: Story = {
     await expect(getSignupToken()).toBe('signup-token');
   },
 };
+
+export const RestoreLogin: Story = {
+  play: async ({ canvas }) => {
+    await userEvent.click(await canvas.findByRole('link', { name: '홈' }));
+    await canvas.findByRole('heading', { name: '로그인 화면' });
+    setSignupToken('signup-token', 600);
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+    await expect(getSignupToken()).toBeNull();
+  },
+};
+
+export const RestoreSignup: Story = {
+  play: async ({ canvas }) => {
+    await canvas.findByRole('checkbox', { name: /만 14세 이상/ });
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: false }));
+    await expect(getSignupToken()).toBe('signup-token');
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+    await expect(await canvas.findByRole('heading', { name: '로그인 화면' })).toBeVisible();
+    await expect(getSignupToken()).toBeNull();
+  },
+};

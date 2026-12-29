@@ -24,7 +24,14 @@ export function RootLayout() {
 
   useEffect(() => {
     if (!inSignup) clearSignupToken();
-  }, [inSignup]);
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      clearSignupToken();
+      if (inSignup) void navigate('/login', { replace: true });
+    };
+    window.addEventListener('pageshow', handlePageShow);
+    return () => window.removeEventListener('pageshow', handlePageShow);
+  }, [inSignup, navigate]);
 
   return (
     <>
